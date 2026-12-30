@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f172a">
+<title data-i18n="appTitle">製造・精密加工「単価見積・段取り＆金型償却ROI」即断シミュレータ v2 | CNC Machining, Tooling &amp; Batch Margin Calc v2</title>
+<meta name="description" content="精密加工や機械加工の見積もり計算ツールです。段取り替えコスト計算、金型償却個数のシミュレーション、小ロット試作の見積計算から、材料費値上げ時の価格改定計算まで完全無料・登録不要・ブラウザ完結で即座に試算できます。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #059669;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --danger: #dc2626;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    padding-bottom: 32px;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .header-inner {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-area {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+  h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+  }
+  .subtitle {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  select, input, button, textarea {
+    font-family: inherit;
+    font-size: 16px;
+  }
+  .lang-select {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .btn-share-top {
+    background: #334155;
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-share-top:hover { background: #475569; }
+
+  .ad-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 10px auto;
+    padding: 0 12px;
+    text-align: center;
+  }
+
+  main {
+    width: 100%;
+    max-width: 1120px;
+    margin: 12px auto;
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 860px) {
+    main {
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: start;
+    }
+    .full-span {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 520px) {
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .field-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+  input[type="text"], input[type="number"], select.form-ctrl {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font-size: 16px;
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+
+  .toggle-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-sub);
+    flex-shrink: 0;
+  }
+  .toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .helper-panel {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 6px;
+  }
+  .helper-panel-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .helper-mini-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .preset-box {
+    background: var(--surface-sub);
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 4px;
+  }
+  .preset-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .preset-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-del {
+    color: var(--danger);
+    font-weight: 700;
+    padding: 0 3px;
+    cursor: pointer;
+  }
+
+  .mode-switch-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .mode-card-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-sub);
+    border-radius: 8px;
+    padding: 9px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .mode-card-btn.active {
+    border-color: var(--accent);
+    background: #eff6ff;
+    color: var(--accent);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-box {
+    background: var(--surface-sub);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px;
+  }
+  .kpi-box.highlight {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+  .kpi-box.profit {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+  }
+  .kpi-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .kpi-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 2px;
+    word-break: break-all;
+  }
+  .kpi-sub {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .fx-sub {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin-top: 3px;
+  }
+
+  /* v2 コスト構成比 積み上げ横棒グラフ */
+  .cost-chart-box {
+    background: var(--surface-sub);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 12px;
+  }
+  .cost-chart-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .stacked-bar {
+    width: 100%;
+    height: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+    margin-bottom: 8px;
+  }
+  .bar-seg {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+  .cost-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    font-size: 0.73rem;
+  }
+  @media (max-width: 480px) {
+    .cost-legend { grid-template-columns: 1fr; }
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .legend-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .legend-val {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* v2 価格改定（値上げ影響）試算バー */
+  .sim-bar-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+  .sim-bar-result {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e0f2fe;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .alert-msg {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .warn-badge {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: #92400e;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .disclaimer-inline {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.76rem;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (min-width: 520px) {
+    .btn-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-dark { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 10px; font-size: 13px; }
+  .btn-xs { padding: 4px 8px; font-size: 12px; }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    text-align: right;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  th {
+    background: var(--surface-sub);
+    font-weight: 700;
+    color: var(--text);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tr.active-row { background: #eff6ff; font-weight: 700; }
+
+  .tier-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tier-custom-input {
+    width: 105px !important;
+    padding: 6px 8px !important;
+    font-size: 16px !important;
+  }
+
+  .history-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: var(--surface-sub);
+  }
+  .history-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .compare-chk {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .history-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .history-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .history-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .seo-guide h2 {
+    font-size: 1.05rem;
+    color: var(--primary);
+    margin: 14px 0 6px;
+  }
+  .seo-guide p, .seo-guide li {
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .seo-guide ul {
+    padding-left: 20px;
+    margin-bottom: 10px;
+  }
+  .faq-q {
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 10px;
+  }
+
+  footer {
+    max-width: 1120px;
+    margin: 16px auto 24px;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .footer-links a, .footer-links button {
+    color: var(--accent);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .modal-body {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 120;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-area">
+      <h1 data-i18n="headerH1">製造・精密加工「単価見積・段取り＆金型償却ROI」即断シミュレータ v2</h1>
+      <div class="subtitle" data-i18n="headerSub">機械加工の見積もり計算、段取り替えコスト計算、金型償却個数のシミュレーションに対応</div>
+    </div>
+    <div class="header-actions">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="auto">AUTO</option>
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+      </select>
+      <button type="button" id="shareBtnTop" class="btn-share-top">
+        <span>🔗</span><span data-i18n="btnShare">ツールを紹介</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- AdSense 広告枠①（ヘッダー直下・display:block / 高さ固定なし） -->
+<div class="ad-container">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8713063737815422"
+       data-ad-slot="6346072913"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<main>
+  <!-- 左カラム：入力フォーム -->
+  <section class="card" aria-labelledby="inputSectionTitle">
+    <div class="card-title">
+      <span id="inputSectionTitle" data-i18n="secInputTitle">1. 加工条件・チャージ・初期費用入力</span>
+      <button type="button" id="resetInputsBtn" class="btn btn-outline btn-sm" data-i18n="btnReset">リセット</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="partName" data-i18n="lblPartName">部品・案件名（メモ）</label>
+          <input type="text" id="partName" data-i18n-placeholder="phPartName" placeholder="例：SUS304 精密ブラケット">
+        </div>
+        <div class="field">
+          <label data-i18n="lblCurrency">通貨記号 ＆ 小数点桁数</label>
+          <div class="input-row">
+            <select id="currencyPreset" class="form-ctrl" style="max-width:100px;" aria-label="Currency">
+              <option value="¥">¥ (JPY)</option>
+              <option value="$">$ (USD)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="₩">₩ (KRW)</option>
+              <option value="R$">R$ (BRL)</option>
+              <option value="CUSTOM">...</option>
+            </select>
+            <input type="text" id="currencyCustom" value="¥" maxlength="5" style="max-width:68px;" aria-label="Currency Symbol">
+            <select id="decimalDigits" class="form-ctrl" aria-label="Decimal Digits">
+              <option value="0" data-i18n="optDec0">0桁</option>
+              <option value="2" data-i18n="optDec2">2桁</option>
+              <option value="3" data-i18n="optDec3">3桁</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="lotQty" data-i18n="lblLotQty">注文ロット数量（個）</label>
+          <input type="number" id="lotQty" min="1" step="1" value="50">
+        </div>
+        <div class="field">
+          <label for="unitMatCost" data-i18n="lblUnitMatCost">1個あたり材料・外注費</label>
+          <input type="number" id="unitMatCost" min="0" step="any" value="450">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="lotFixedOutsource" data-i18n="lblLotFixedOutsource">ロット一式固定費（外注最低チャージ等）</label>
+          <input type="number" id="lotFixedOutsource" min="0" step="any" value="5000">
+          <span class="field-hint" data-i18n="hintLotFixed">表面処理・熱処理ミニマムチャージ、梱包送料など</span>
+        </div>
+        <div class="field">
+          <label for="cycleTime" data-i18n="lblCycleTime">1個あたり正味加工時間</label>
+          <div class="input-row">
+            <input type="number" id="cycleTime" min="0" step="any" value="4.5">
+            <div class="toggle-group" role="group">
+              <button type="button" class="toggle-btn active" data-timeunit="min" id="unitMinBtn" data-i18n="unitMin">分</button>
+              <button type="button" class="toggle-btn" data-timeunit="sec" id="unitSecBtn" data-i18n="unitSec">秒</button>
+            </div>
+          </div>
+          <button type="button" id="toggleCycleHelperBtn" class="btn btn-outline btn-xs" style="align-self:flex-start; margin-top:2px;" data-i18n="btnToggleCycleHelper">＋ 複数工程の時間を合算</button>
+        </div>
+      </div>
+
+      <!-- v2 正味加工時間の簡易合算補助パネル -->
+      <div id="cycleHelperPanel" class="helper-panel hidden">
+        <div class="helper-panel-title">
+          <span data-i18n="cycleHelperTitle">工程別時間の合算補助（現在の単位：分/秒で入力）</span>
+          <button type="button" id="applyCycleSumBtn" class="btn btn-primary btn-xs" data-i18n="btnApplyCycleSum">合計を反映</button>
+        </div>
+        <div class="form-grid-4">
+          <div>
+            <span class="helper-mini-label" data-i18n="lblProcRough">荒加工</span>
+            <input type="number" id="procRough" min="0" step="any" placeholder="0" style="padding:6px;">
+          </div>
+          <div>
+            <span class="helper-mini-label" data-i18n="lblProcFinish">仕上げ</span>
+            <input type="number" id="procFinish" min="0" step="any" placeholder="0" style="padding:6px;">
+          </div>
+          <div>
+            <span class="helper-mini-label" data-i18n="lblProcDrill">穴あけ等</span>
+            <input type="number" id="procDrill" min="0" step="any" placeholder="0" style="padding:6px;">
+          </div>
+          <div>
+            <span class="helper-mini-label" data-i18n="lblProcInspect">検査等</span>
+            <input type="number" id="procInspect" min="0" step="any" placeholder="0" style="padding:6px;">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="setupTime" data-i18n="lblSetupTime">段取り替え・プログラム準備時間（分）</label>
+          <input type="number" id="setupTime" min="0" step="any" value="45">
+        </div>
+        <div class="field">
+          <label for="setupRate" data-i18n="lblSetupRate">段取り・プログラムチャージ（作業者＋機械停止単価/時）</label>
+          <input type="number" id="setupRate" min="0" step="any" value="8000">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="runRate" data-i18n="lblRunRate">量産・自動運転チャージ（機械稼働単価/時）</label>
+          <input type="number" id="runRate" min="0" step="any" value="4500">
+        </div>
+        <div class="field">
+          <label for="scrapRate" data-i18n="lblScrapRate">不良率・歩留まりロス率（%）</label>
+          <input type="number" id="scrapRate" min="0" max="99" step="any" value="3">
+          <span class="field-hint" data-i18n="hintScrapFormula">※歩留まり逆算方式：原価 ÷ (1 - r/100) でロス増分を算出</span>
+        </div>
+      </div>
+
+      <!-- マイ設備チャージプリセット（LocalStorage最大5件・v1後方互換対応） -->
+      <div class="preset-box">
+        <div class="preset-header">
+          <span style="font-size:0.82rem; font-weight:700;" data-i18n="presetTitle">⚙️ マイ設備チャージプリセット（最大5件保存）</span>
+          <div class="input-row" style="max-width:260px;">
+            <input type="text" id="presetNameInput" data-i18n-placeholder="phPresetName" placeholder="設備名 (例: 5軸MC)" style="padding:5px 8px; font-size:16px;">
+            <button type="button" id="savePresetBtn" class="btn btn-dark btn-sm" data-i18n="btnSavePreset">登録</button>
+          </div>
+        </div>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="toolingCost" data-i18n="lblToolingCost">金型・専用治具・初期設計費</label>
+          <input type="number" id="toolingCost" min="0" step="any" value="120000">
+        </div>
+        <div class="field">
+          <label for="targetMargin" data-i18n="lblTargetMargin">目標粗利率（%）</label>
+          <input type="number" id="targetMargin" min="0" max="99" step="any" value="30">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="lblBillingMode">初期費用（金型・治具）の請求方式</label>
+        <div class="mode-switch-bar">
+          <button type="button" class="mode-card-btn active" id="modeSeparateBtn" data-i18n="modePatternA">パターンA：初期費用別請求（単価に乗せない）</button>
+          <button type="button" class="mode-card-btn" id="modeAmortizeBtn" data-i18n="modePatternB">パターンB：製品単価に上乗せ償却</button>
+        </div>
+      </div>
+
+      <div class="field hidden" id="amortizeQtyField">
+        <label for="amortizeQty" data-i18n="lblAmortizeQty">償却予定数量（何個で初期費用を回収するか）</label>
+        <input type="number" id="amortizeQty" min="1" step="1" value="500">
+        <span class="field-hint" data-i18n="hintAmortizeQty">例：試作10個注文でも「量産500個で償却」する場合は500を入力</span>
+      </div>
+
+      <!-- v2 外貨建て参考為替レート簡易換算メモ（任意） -->
+      <div class="helper-panel">
+        <div class="helper-panel-title">
+          <span data-i18n="fxPanelTitle">💱 参考為替レート簡易換算メモ（任意・オフライン）</span>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fxHomeSymbol" style="font-size:0.74rem;" data-i18n="lblFxSymbol">自国通貨記号（例：¥, $）</label>
+            <input type="text" id="fxHomeSymbol" maxlength="5" placeholder="¥" style="padding:6px 8px;">
+          </div>
+          <div class="field">
+            <label for="fxRate" style="font-size:0.74rem;" data-i18n="lblFxRate">換算レート（例：150）</label>
+            <input type="number" id="fxRate" min="0" step="any" data-i18n-placeholder="phFxRate" placeholder="例：150" style="padding:6px 8px;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右カラム：即断シミュレーション結果・グラフ・値上げ試算・逆算・コピー -->
+  <section class="card" aria-labelledby="resultSectionTitle">
+    <div class="card-title">
+      <span id="resultSectionTitle" data-i18n="secResultTitle">2. 即断シミュレーション結果 ＆ 見積出力</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box highlight">
+        <div class="kpi-label" data-i18n="kpiQuoteUnit">適正販売単価（1個あたり）</div>
+        <div class="kpi-value" id="resQuoteUnit">-</div>
+        <div class="kpi-sub" id="resQuoteUnitSub">-</div>
+      </div>
+      <div class="kpi-box highlight">
+        <div class="kpi-label" data-i18n="kpiQuoteTotal">ロット見積総額</div>
+        <div class="kpi-value" id="resQuoteTotal">-</div>
+        <div class="kpi-sub" id="resToolingNote">-</div>
+        <div class="fx-sub hidden" id="resFxTotal"></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label" data-i18n="kpiTrueCost">1個あたり実質製造原価</div>
+        <div class="kpi-value" id="resTrueCost">-</div>
+        <div class="kpi-sub" id="resSetupShare">-</div>
+        <div class="fx-sub hidden" id="resFxProfit"></div>
+      </div>
+      <div class="kpi-box profit">
+        <div class="kpi-label" data-i18n="kpiBreakeven">金型・初期費用の損益分岐数量</div>
+        <div class="kpi-value" id="resBreakeven">-</div>
+        <div class="kpi-sub" id="resTotalHours">-</div>
+      </div>
+    </div>
+
+    <!-- v2 償却予定数量 < 注文ロット数量 警告バッジ -->
+    <div id="overAmortizeBadge" class="warn-badge hidden" data-i18n="warnOverAmortize">
+      ※注文数量が償却予定数量を超えています（金型の過大回収にご注意ください）
+    </div>
+    <div id="breakevenAlert" class="alert-msg hidden"></div>
+
+    <!-- v2 コスト構成比 積み上げ横棒グラフ＋凡例 -->
+    <div class="cost-chart-box">
+      <div class="cost-chart-title" data-i18n="chartCostTitle">📊 1個あたり実質製造原価の構成比（歩留まり逆算反映）</div>
+      <div class="stacked-bar" id="costStackedBar">
+        <div class="bar-seg" id="segMat" style="background:#3b82f6; width:0%;"></div>
+        <div class="bar-seg" id="segRun" style="background:#10b981; width:0%;"></div>
+        <div class="bar-seg" id="segSetup" style="background:#f59e0b; width:0%;"></div>
+        <div class="bar-seg" id="segFixed" style="background:#8b5cf6; width:0%;"></div>
+        <div class="bar-seg" id="segScrap" style="background:#ef4444; width:0%;"></div>
+        <div class="bar-seg" id="segTooling" style="background:#0f172a; width:0%;"></div>
+      </div>
+      <div class="cost-legend" id="costLegend"></div>
+      <div class="field-hint" style="margin-top:6px;" data-i18n="noteScrapFormulaResult">※不良ロス増分は歩留まり逆算方式（原価 ÷ (1 - r/100)）で算出しています。</div>
+    </div>
+
+    <!-- v2 価格改定（値上げ影響）ワンタップ試算バー -->
+    <div class="sim-bar-box">
+      <div style="font-size:0.82rem; font-weight:700; color:#0369a1; margin-bottom:6px;" data-i18n="simBarTitle">📈 価格改定（材料費・チャージ値上げ影響）試算バー</div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="simMatDelta" style="font-size:0.75rem;" data-i18n="lblSimMatDelta">材料費変動（%）</label>
+          <input type="number" id="simMatDelta" step="any" value="0" style="padding:6px 8px;">
+        </div>
+        <div class="field">
+          <label for="simRateDelta" style="font-size:0.75rem;" data-i18n="lblSimRateDelta">チャージ変動（%）</label>
+          <input type="number" id="simRateDelta" step="any" value="0" style="padding:6px 8px;">
+        </div>
+      </div>
+      <div class="sim-bar-result" id="simDeltaResult">-</div>
+    </div>
+
+    <!-- 購買担当者向け：目標単価からの必要ロット数逆算モード -->
+    <div class="preset-box" style="margin-top:10px;">
+      <div class="field">
+        <label for="targetUnitPrice" data-i18n="lblReverseTarget">🔍 購買向け逆算：目標販売単価（ターゲット単価）</label>
+        <div class="input-row">
+          <input type="number" id="targetUnitPrice" min="0" step="any" data-i18n-placeholder="phTargetPrice" placeholder="目標単価を入力">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+          <div id="reverseResultText" style="font-size:0.85rem; font-weight:700; color:var(--accent);"></div>
+          <button type="button" id="applyReverseQtyBtn" class="btn btn-primary btn-xs hidden" data-i18n="btnApplyReverseQty">この数量を注文ロットにセット</button>
+        </div>
+        <div id="reverseAlertText" class="alert-msg hidden"></div>
+      </div>
+    </div>
+
+    <!-- v2 顧客提示用コピー形式切替 -->
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);" data-i18n="lblCopyFormat">顧客提示用コピー形式：</span>
+      <div class="toggle-group" role="group">
+        <button type="button" class="toggle-btn active" id="fmtBulletBtn" data-i18n="fmtBullet">箇条書き</button>
+        <button type="button" class="toggle-btn" id="fmtTableBtn" data-i18n="fmtTable">表形式テキスト</button>
+      </div>
+    </div>
+
+    <!-- 出力2完全分離コピーボタン -->
+    <div class="btn-row btn-row-2">
+      <button type="button" id="copyClientBtn" class="btn btn-primary" data-i18n="btnCopyClient">📋 顧客提示用コピー（粗利非表示）</button>
+      <button type="button" id="copyInternalBtn" class="btn btn-dark" data-i18n="btnCopyInternal">🔒 社内原価・稟議用コピー</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" id="saveScenarioBtn" class="btn btn-success" data-i18n="btnSaveScenario">💾 この見積パターンを保存して比較一覧へ追加</button>
+    </div>
+
+    <!-- 結果画面の常時表示・法的免責事項（AdSenseポリシー遵守） -->
+    <div class="disclaimer-inline" data-i18n="disclaimerResult">
+      ※本シミュレータで算出される製造原価・適正見積単価・損益分岐数量・逆算ロット数・値上げ影響額等は入力値に基づく参考目安であり、正確性や実際の利益を保証するものではありません。実際の見積提示・取引契約・設備投資判断に伴う責任はすべてユーザー自身に帰属します。
+    </div>
+  </section>
+
+  <!-- AdSense 広告枠②（結果画面下・解説記事の上・display:block / 高さ固定なし） -->
+  <div class="ad-container full-span">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8713063737815422"
+         data-ad-slot="8178029333"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- 全幅セクション：数量別 階段見積（任意数量カスタム＆CSVダウンロード対応） -->
+  <section class="card full-span">
+    <div class="card-title">
+      <span data-i18n="secTierTitle">3. 数量別「階段見積（ボリュームディスカウント早見表）」</span>
+      <button type="button" id="downloadCsvBtn" class="btn btn-outline btn-sm" data-i18n="btnDownloadCsv">⬇️ CSVダウンロード (Excel対応)</button>
+    </div>
+    <div class="tier-controls">
+      <span style="font-size:0.8rem; font-weight:700;" data-i18n="lblCustomTiers">任意数量を追加（最大2枠）：</span>
+      <input type="number" id="customTier1" class="tier-custom-input" min="1" step="1" data-i18n-placeholder="phCustomQty1" placeholder="任意数量1">
+      <input type="number" id="customTier2" class="tier-custom-input" min="1" step="1" data-i18n-placeholder="phCustomQty2" placeholder="任意数量2">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thQty">注文数量</th>
+            <th data-i18n="thUnitCost">実質原価/個</th>
+            <th data-i18n="thQuoteUnit">適正単価/個</th>
+            <th data-i18n="thLotTotal">ロット総額</th>
+            <th data-i18n="thSetupRatio">段取り費比率</th>
+          </tr>
+        </thead>
+        <tbody id="tierTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 全幅セクション：保存済み見積パターン一覧＆2案横並び比較 -->
+  <section class="card full-span">
+    <div class="card-title">
+      <span data-i18n="secHistoryTitle">4. 保存済み見積パターン比較一覧（LocalStorage）</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="compareSelectedBtn" class="btn btn-primary btn-sm" data-i18n="btnCompareTwo">⚖️ 2案を比較する</button>
+        <button type="button" id="clearHistoryBtn" class="btn btn-outline btn-sm" data-i18n="btnClearHistory">履歴全削除</button>
+      </div>
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- 全幅セクション：SEO・AdSense審査対策 充実解説記事＆FAQガイド -->
+  <article class="card full-span seo-guide">
+    <h2 data-i18n="seoH2_1">精密加工・機械加工の見積もり計算と段取り替えコスト管理の重要性</h2>
+    <p data-i18n="seoP_1">
+      精密部品加工や試作メーカーの現場では、小ロットの試作見積計算から量産移管までのスピードと根拠の透明性が受注率を大きく左右します。本ツールは、NC旋盤やマシニングセンタにおける段取り替えやプログラム準備時間と、自動運転の量産チャージを明確に分離し、外注の最低料金（ミニマムチャージ）や不良率による歩留まりロスまで反映した実務向けの原価計算シミュレータです。
+    </p>
+    <h2 data-i18n="seoH2_2">金型償却個数のシミュレーションと材料費値上げ時の価格改定計算</h2>
+    <p data-i18n="seoP_2">
+      金型や専用治具の初期投資を別請求にするか（パターンA）、予定償却数量で割って製品単価へ上乗せするか（パターンB）をワンタップで比較できます。また、昨今の原材料高騰や電気代上昇に対応するため、材料費やチャージの変動率（％）を入力するだけで単価上昇幅を即座に把握できる価格改定試算バーも標準搭載しています。
+    </p>
+    <h2 data-i18n="seoH2_3">計算ロジックと歩留まり逆算方式について</h2>
+    <ul>
+      <li data-i18n="seoLi1">実質製造原価の算出：材料費・加工費・段取り費・外注固定費の合計を「1 - 不良率/100」で割り戻す歩留まり逆算方式を採用し、ロス増分を正確に原価へ組み込みます。</li>
+      <li data-i18n="seoLi2">適正販売単価の算出：目標粗利率を確保するため「実質製造原価 ÷ (1 - 目標粗利率/100)」で計算し、別請求と償却上乗せの差額を明確化します。</li>
+      <li data-i18n="seoLi3">損益分岐数量と逆算モード：限界利益から初期費用回収に必要な個数を算出するほか、購買担当者の目標単価から必要な最小発注ロット数をワンクリックで反映できます。</li>
+    </ul>
+    <h2 data-i18n="seoH2_4">よくある質問（FAQ）</h2>
+    <div class="faq-q" data-i18n="faqQ1">Q1. 入力した単価や設備プリセットデータは外部サーバーに送信されますか？</div>
+    <p data-i18n="faqA1">いいえ。すべての計算とデータ保存はお使いのブラウザ内（LocalStorage）のみで完結し、外部サーバーへの送信は一切行われません。</p>
+    <div class="faq-q" data-i18n="faqQ2">Q2. 海外バイヤーとの外貨建て見積もりにも活用できますか？</div>
+    <p data-i18n="faqA2">はい。日本語・英語・中国語・韓国語・スペイン語・ポルトガル語・フランス語・ドイツ語の主要8言語と自動判定（AUTO）に対応しており、通貨記号や参考為替レートによる自国通貨換算メモも利用できます。</p>
+  </article>
+</main>
+<footer>
+  <div class="footer-links">
+    <a href="./about.html" data-i18n="about_link">運営者情報・このサイトについて</a>
+    <a href="./privacy.html" data-i18n="privacy_link">プライバシーポリシー</a>
+    <button type="button" id="openTermsBtn" data-i18n="linkTerms">利用規約・法的免責事項</button>
+    <button type="button" id="shareBtnFooter" data-i18n="btnShare">ツールを紹介</button>
+  </div>
+  <div data-i18n="footerCopy">© 2026 CNC Machining, Tooling &amp; Batch Margin Calc v2. All rights reserved.</div>
+</footer>
+
+<!-- 1. 2案横並び比較モーダル（v2新規追加） -->
+<div id="compareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+  <div class="modal-box">
+    <div class="modal-title" id="compareTitle" data-i18n="modalCompareTitle">⚖️ 見積パターン 2案横並び比較</div>
+    <div class="modal-body" id="compareModalBody"></div>
+    <div class="btn-row btn-row-2">
+      <button type="button" id="copyCompareBtn" class="btn btn-primary" data-i18n="btnCopyCompare">📋 比較メモをコピー</button>
+      <button type="button" id="closeCompareBtn" class="btn btn-dark" data-i18n="btnClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 利用規約・法的免責モーダル（手動クリック時のみ表示・初回ポップアップなし） -->
+<div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-box">
+    <div class="modal-title" id="termsTitle" data-i18n="modalTermsTitle">利用規約・法的免責事項</div>
+    <div class="modal-body">
+      <p style="margin-bottom:8px;" data-i18n="modalTermsP1">
+        1. 本サービスは完全無料の業務支援ツールとして提供されており、すべての計算ロジックおよび保存データはお使いのブラウザ内（LocalStorage）で完結します。
+      </p>
+      <p style="margin-bottom:8px;" data-i18n="modalTermsP2">
+        2. 運営者は、本ツールによる試算結果（原価・販売単価・損益分岐点・逆算数量・値上げ影響額等）の正確性・完全性・特定目的への適合性について一切保証いたしません。本ツールの利用または利用不能から生じるいかなる損害・取引トラブルについても、運営者は一切の責任を負いません。
+      </p>
+      <p data-i18n="modalTermsP3">
+        3. お問い合わせ連絡先：kasimayu@orion.ocn.ne.jp
+      </p>
+    </div>
+    <button type="button" id="closeTermsBtn" class="btn btn-dark" style="width:100%;" data-i18n="btnClose">閉じる</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const translations = {
+  ja: {
+    appTitle: "製造・精密加工「単価見積・段取り＆金型償却ROI」即断シミュレータ v2 | CNC Machining, Tooling & Batch Margin Calc v2",
+    headerH1: "製造・精密加工「単価見積・段取り＆金型償却ROI」即断シミュレータ v2",
+    headerSub: "機械加工の見積もり計算、段取り替えコスト計算、金型償却個数のシミュレーションに対応",
+    btnShare: "ツールを紹介",
+    secInputTitle: "1. 加工条件・チャージ・初期費用入力",
+    btnReset: "リセット",
+    lblPartName: "部品・案件名（メモ）",
+    phPartName: "例：SUS304 精密ブラケット",
+    lblCurrency: "通貨記号 ＆ 小数点桁数",
+    optDec0: "0桁",
+    optDec2: "2桁",
+    optDec3: "3桁",
+    lblLotQty: "注文ロット数量（個）",
+    lblUnitMatCost: "1個あたり材料・外注費",
+    lblLotFixedOutsource: "ロット一式固定費（外注最低チャージ等）",
+    hintLotFixed: "表面処理・熱処理ミニマムチャージ、梱包送料など",
+    lblCycleTime: "1個あたり正味加工時間",
+    unitMin: "分",
+    unitSec: "秒",
+    btnToggleCycleHelper: "＋ 複数工程の時間を合算",
+    cycleHelperTitle: "工程別時間の合算補助（現在の単位：分/秒で入力）",
+    btnApplyCycleSum: "合計を反映",
+    lblProcRough: "荒加工",
+    lblProcFinish: "仕上げ",
+    lblProcDrill: "穴あけ等",
+    lblProcInspect: "検査等",
+    lblSetupTime: "段取り替え・プログラム準備時間（分）",
+    lblSetupRate: "段取り・プログラムチャージ（作業者＋機械停止単価/時）",
+    lblRunRate: "量産・自動運転チャージ（機械稼働単価/時）",
+    lblScrapRate: "不良率・歩留まりロス率（%）",
+    hintScrapFormula: "※歩留まり逆算方式：原価 ÷ (1 - r/100) でロス増分を算出",
+    presetTitle: "⚙️ マイ設備チャージプリセット（最大5件保存）",
+    phPresetName: "設備名 (例: 5軸MC)",
+    btnSavePreset: "登録",
+    lblToolingCost: "金型・専用治具・初期設計費",
+    lblTargetMargin: "目標粗利率（%）",
+    lblBillingMode: "初期費用（金型・治具）の請求方式",
+    modePatternA: "パターンA：初期費用別請求（単価に乗せない）",
+    modePatternB: "パターンB：製品単価に上乗せ償却",
+    lblAmortizeQty: "償却予定数量（何個で初期費用を回収するか）",
+    hintAmortizeQty: "例：試作10個注文でも「量産500個で償却」する場合は500を入力",
+    fxPanelTitle: "💱 参考為替レート簡易換算メモ（任意・オフライン）",
+    lblFxSymbol: "自国通貨記号（例：¥, $）",
+    lblFxRate: "換算レート（例：150）",
+    phFxRate: "例：150",
+    secResultTitle: "2. 即断シミュレーション結果 ＆ 見積出力",
+    kpiQuoteUnit: "適正販売単価（1個あたり）",
+    kpiQuoteTotal: "ロット見積総額",
+    kpiTrueCost: "1個あたり実質製造原価",
+    kpiBreakeven: "金型・初期費用の損益分岐数量",
+    warnOverAmortize: "※注文数量が償却予定数量を超えています（金型の過大回収にご注意ください）",
+    chartCostTitle: "📊 1個あたり実質製造原価の構成比（歩留まり逆算反映）",
+    noteScrapFormulaResult: "※不良ロス増分は歩留まり逆算方式（原価 ÷ (1 - r/100)）で算出しています。",
+    lgMat: "①材料・外注変動費",
+    lgRun: "②自動運転加工費",
+    lgSetup: "③段取り費按分",
+    lgFixed: "④外注固定費按分",
+    lgScrap: "⑤不良ロス増分",
+    lgTooling: "⑥金型償却費",
+    simBarTitle: "📈 価格改定（材料費・チャージ値上げ影響）試算バー",
+    lblSimMatDelta: "材料費変動（%）",
+    lblSimRateDelta: "チャージ変動（%）",
+    simDeltaNone: "変動率（%）を入力すると改定前後の単価差額・上昇率を比較表示します",
+    simDeltaPrefix: "改定試算：",
+    lblReverseTarget: "🔍 購買向け逆算：目標販売単価（ターゲット単価）",
+    phTargetPrice: "目標単価を入力",
+    btnApplyReverseQty: "この数量を注文ロットにセット",
+    lblCopyFormat: "顧客提示用コピー形式：",
+    fmtBullet: "箇条書き",
+    fmtTable: "表形式テキスト",
+    btnCopyClient: "📋 顧客提示用コピー（粗利非表示）",
+    btnCopyInternal: "🔒 社内原価・稟議用コピー",
+    btnSaveScenario: "💾 この見積パターンを保存して比較一覧へ追加",
+    disclaimerResult: "※本シミュレータで算出される製造原価・適正見積単価・損益分岐数量・逆算ロット数・値上げ影響額等は入力値に基づく参考目安であり、正確性や実際の利益を保証するものではありません。実際の見積提示・取引契約・設備投資判断に伴う責任はすべてユーザー自身に帰属します。",
+    secTierTitle: "3. 数量別「階段見積（ボリュームディスカウント早見表）」",
+    btnDownloadCsv: "⬇️ CSVダウンロード (Excel対応)",
+    lblCustomTiers: "任意数量を追加（最大2枠）：",
+    phCustomQty1: "任意数量1",
+    phCustomQty2: "任意数量2",
+    thQty: "注文数量",
+    thUnitCost: "実質原価/個",
+    thQuoteUnit: "適正単価/個",
+    thLotTotal: "ロット総額",
+    thSetupRatio: "段取り費比率",
+    secHistoryTitle: "4. 保存済み見積パターン比較一覧（LocalStorage）",
+    btnCompareTwo: "⚖️ 2案を比較する",
+    btnClearHistory: "履歴全削除",
+    seoH2_1: "精密加工・機械加工の見積もり計算と段取り替えコスト管理の重要性",
+    seoP_1: "精密部品加工や試作メーカーの現場では、小ロットの試作見積計算から量産移管までのスピードと根拠の透明性が受注率を大きく左右します。本ツールは、NC旋盤やマシニングセンタにおける段取り替えやプログラム準備時間と、自動運転の量産チャージを明確に分離し、外注の最低料金（ミニマムチャージ）や不良率による歩留まりロスまで反映した実務向けの原価計算シミュレータです。",
+    seoH2_2: "金型償却個数のシミュレーションと材料費値上げ時の価格改定計算",
+    seoP_2: "金型や専用治具の初期投資を別請求にするか（パターンA）、予定償却数量で割って製品単価へ上乗せするか（パターンB）をワンタップで比較できます。また、昨今の原材料高騰や電気代上昇に対応するため、材料費やチャージの変動率（％）を入力するだけで単価上昇幅を即座に把握できる価格改定試算バーも標準搭載しています。",
+    seoH2_3: "計算ロジックと歩留まり逆算方式について",
+    seoLi1: "実質製造原価の算出：材料費・加工費・段取り費・外注固定費の合計を「1 - 不良率/100」で割り戻す歩留まり逆算方式を採用し、ロス増分を正確に原価へ組み込みます。",
+    seoLi2: "適正販売単価の算出：目標粗利率を確保するため「実質製造原価 ÷ (1 - 目標粗利率/100)」で計算し、別請求と償却上乗せの差額を明確化します。",
+    seoLi3: "損益分岐数量と逆算モード：限界利益から初期費用回収に必要な個数を算出するほか、購買担当者の目標単価から必要な最小発注ロット数をワンクリックで反映できます。",
+    seoH2_4: "よくある質問（FAQ）",
+    faqQ1: "Q1. 入力した単価や設備プリセットデータは外部サーバーに送信されますか？",
+    faqA1: "いいえ。すべての計算とデータ保存はお使いのブラウザ内（LocalStorage）のみで完結し、外部サーバーへの送信は一切行われません。",
+    faqQ2: "Q2. 海外バイヤーとの外貨建て見積もりにも活用できますか？",
+    faqA2: "はい。日本語・英語・中国語・韓国語・スペイン語・ポルトガル語・フランス語・ドイツ語の主要8言語と自動判定（AUTO）に対応しており、通貨記号や参考為替レートによる自国通貨換算メモも利用できます。",
+    about_link: "運営者情報・このサイトについて",
+    privacy_link: "プライバシーポリシー",
+    linkTerms: "利用規約・法的免責事項",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ 見積パターン 2案横並び比較",
+    btnCopyCompare: "📋 比較メモをコピー",
+    modalTermsTitle: "利用規約・法的免責事項",
+    modalTermsP1: "1. 本サービスは完全無料の業務支援ツールとして提供されており、すべての計算ロジックおよび保存データはお使いのブラウザ内（LocalStorage）で完結します。",
+    modalTermsP2: "2. 運営者は、本ツールによる試算結果（原価・販売単価・損益分岐点・逆算数量・値上げ影響額等）の正確性・完全性・特定目的への適合性について一切保証いたしません。本ツールの利用または利用不能から生じるいかなる損害・取引トラブルについても、運営者は一切の責任を負いません。",
+    modalTermsP3: "3. お問い合わせ連絡先：kasimayu@orion.ocn.ne.jp",
+    btnClose: "閉じる",
+    txtPcs: "個",
+    txtHours: "時間",
+    txtTotalTime: "総稼働時間",
+    txtSetupRatioSub: "段取り費比率",
+    txtSeparateTooling: "別途 初期費用",
+    txtIncludedTooling: "単価に償却費込み",
+    txtAmortizePerPc: "うち償却上乗せ",
+    txtNoTooling: "初期費用なし（0）",
+    txtFxTotal: "参考換算総額",
+    txtFxProfit: "参考換算粗利",
+    txtBreakevenImpossible: "目標粗利では初期費用を回収できません（達成不可）",
+    txtReverseImpossible: "目標単価が1個あたりの変動原価（限界単価）を下回っているため、ロット増でも達成不可です。",
+    txtReverseSuccess: "目標単価を達成するための最小発注ロット数：",
+    txtReversePrompt: "目標販売単価を入力すると必要ロット数を自動逆算します",
+    txtNoPresets: "未登録（現在のチャージを登録可能）",
+    txtNoHistory: "保存済みの見積パターンはまだありません",
+    txtLotDefault: "ロット見積",
+    btnLoad: "呼出",
+    btnDelete: "削除",
+    toastCopied: "クリップボードにコピーしました",
+    toastSaved: "見積パターンを保存しました",
+    toastPresetSaved: "設備プリセットを登録しました",
+    toastPresetFull: "プリセットは最大5件までです",
+    toastShared: "紹介文とURLをコピーしました",
+    toastCsvDownloaded: "CSVをダウンロードしました",
+    toastSelectTwo: "比較する見積パターンを2件チェックしてください",
+    shareText: "精密加工・製造業向けの単価見積＆段取り・金型償却ROIシミュレータ v2（無料・登録不要）：",
+    repClientHeader: "【御見積書 概算内訳】",
+    repInternalHeader: "【社内原価・採算稟議メモ】",
+    repPart: "案件・部品名",
+    repQty: "注文数量",
+    repUnitPrice: "製品単価",
+    repLotTotal: "製品小計",
+    repTooling: "金型・治具初期費用",
+    repGrandTotal: "御見積総額",
+    repTierTitle: "▼ 数量別単価目安（ボリュームディスカウント）",
+    repTrueCost: "実質製造原価/個",
+    repMargin: "目標粗利率",
+    repSetupCost: "段取り費合計",
+    repBreakeven: "初期費用 損益分岐数量",
+    cmpItem: "項目",
+    cmpPlanA: "案A",
+    cmpPlanB: "案B",
+    cmpDiff: "差額 (B-A)"
+  },
+  en: {
+    appTitle: "CNC Machining, Tooling & Batch Margin Calc v2 | Cost, Setup & Amortization Calculator",
+    headerH1: "CNC Machining, Tooling & Batch Margin Calc v2",
+    headerSub: "CNC machining cost calculator with setup time cost, tooling amortization & batch pricing tiers",
+    btnShare: "Share Tool",
+    secInputTitle: "1. Machining, Hourly Rates & Tooling Inputs",
+    btnReset: "Reset",
+    lblPartName: "Part / Project Name (Memo)",
+    phPartName: "e.g., SUS304 Precision Bracket",
+    lblCurrency: "Currency & Decimal Places",
+    optDec0: "0 dec",
+    optDec2: "2 dec",
+    optDec3: "3 dec",
+    lblLotQty: "Order Batch Quantity (pcs)",
+    lblUnitMatCost: "Material & Subcontract Cost / pc",
+    lblLotFixedOutsource: "Fixed Lot Fee (Min Outsource / Shipping)",
+    hintLotFixed: "Anodizing, heat treatment min charge, packaging, etc.",
+    lblCycleTime: "Net Cycle Time / pc",
+    unitMin: "min",
+    unitSec: "sec",
+    btnToggleCycleHelper: "+ Sum Multi-Step Times",
+    cycleHelperTitle: "Operation Time Sum Helper (use current min/sec unit)",
+    btnApplyCycleSum: "Apply Sum",
+    lblProcRough: "Roughing",
+    lblProcFinish: "Finishing",
+    lblProcDrill: "Drilling",
+    lblProcInspect: "Inspect",
+    lblSetupTime: "Setup & Programming Time (min)",
+    lblSetupRate: "Setup / Programming Rate (Operator + Idle/hr)",
+    lblRunRate: "Production / Auto Cycle Rate (Machine/hr)",
+    lblScrapRate: "Scrap / Yield Loss Rate (%)",
+    hintScrapFormula: "*Yield formula: Cost ÷ (1 - r/100) to calculate scrap loss increase",
+    presetTitle: "⚙️ My Machine Rate Presets (Max 5)",
+    phPresetName: "Machine (e.g., 5-Axis)",
+    btnSavePreset: "Save",
+    lblToolingCost: "Tooling / Fixture / NRE Cost",
+    lblTargetMargin: "Target Gross Margin (%)",
+    lblBillingMode: "Tooling / NRE Billing Mode",
+    modePatternA: "Pattern A: Separate NRE (Not in unit price)",
+    modePatternB: "Pattern B: Amortized into Unit Price",
+    lblAmortizeQty: "Amortization Quantity (pcs to recover NRE)",
+    hintAmortizeQty: "e.g., Enter 500 to amortize tooling over 500 pcs even for a 10-pc quote",
+    fxPanelTitle: "💱 Reference FX Conversion Memo (Optional / Offline)",
+    lblFxSymbol: "Home Currency Symbol (e.g., ¥, $)",
+    lblFxRate: "Exchange Rate (e.g., 150)",
+    phFxRate: "e.g., 150",
+    secResultTitle: "2. Instant Quote & ROI Simulation Results",
+    kpiQuoteUnit: "Recommended Unit Price",
+    kpiQuoteTotal: "Batch Quote Total",
+    kpiTrueCost: "True Unit Mfg Cost",
+    kpiBreakeven: "Tooling Breakeven Qty",
+    warnOverAmortize: "*Order quantity exceeds amortization quantity (watch out for over-recovering tooling cost).",
+    chartCostTitle: "📊 True Unit Manufacturing Cost Breakdown",
+    noteScrapFormulaResult: "*Scrap loss is calculated using yield division: Cost ÷ (1 - r/100).",
+    lgMat: "1. Material/Var",
+    lgRun: "2. Auto Cycle",
+    lgSetup: "3. Setup Share",
+    lgFixed: "4. Fixed Outsource",
+    lgScrap: "5. Scrap Loss",
+    lgTooling: "6. Tooling Amort.",
+    simBarTitle: "📈 Price Revision (Material & Rate Increase Impact)",
+    lblSimMatDelta: "Material Change (%)",
+    lblSimRateDelta: "Hourly Rate Change (%)",
+    simDeltaNone: "Enter % changes to compare unit price impact before and after revision",
+    simDeltaPrefix: "Impact: ",
+    lblReverseTarget: "🔍 Buyer Reverse Calc: Target Unit Price",
+    phTargetPrice: "Enter target unit price",
+    btnApplyReverseQty: "Set as Order Qty",
+    lblCopyFormat: "Client Quote Copy Format:",
+    fmtBullet: "Bullet List",
+    fmtTable: "Simple Table",
+    btnCopyClient: "📋 Copy Client Quote (No Margin)",
+    btnCopyInternal: "🔒 Copy Internal Cost Sheet",
+    btnSaveScenario: "💾 Save Scenario to Comparison List",
+    disclaimerResult: "*All manufacturing costs, unit prices, breakeven quantities, reverse batch counts, and price impact figures are reference estimates based on your inputs. Accuracy and actual profit are not guaranteed. Users assume full responsibility for quoting, contracts, and investment decisions.",
+    secTierTitle: "3. Volume Discount Price Tier Table",
+    btnDownloadCsv: "⬇️ Download CSV (Excel UTF-8)",
+    lblCustomTiers: "Add Custom Qty (Max 2):",
+    phCustomQty1: "Custom Qty 1",
+    phCustomQty2: "Custom Qty 2",
+    thQty: "Order Qty",
+    thUnitCost: "True Cost/pc",
+    thQuoteUnit: "Quote Price/pc",
+    thLotTotal: "Batch Total",
+    thSetupRatio: "Setup Share",
+    secHistoryTitle: "4. Saved Quote Scenarios Comparison (LocalStorage)",
+    btnCompareTwo: "⚖️ Compare 2 Plans",
+    btnClearHistory: "Clear All",
+    seoH2_1: "Why a CNC Machining Cost Calculator & Setup Time Cost Calculator Matters",
+    seoP_1: "In precision machining and prototype shops, quoting speed from small prototype runs to mass production directly determines win rates. This machine shop hourly rate calculator separates setup/programming rates from automated cycle rates while factoring in minimum outsource charges and scrap yield loss.",
+    seoH2_2: "Tooling Amortization Calculator & Price Revision Impact",
+    seoP_2: "Compare billing tooling separately (Pattern A) versus amortizing NRE over a target production volume (Pattern B) in one tap. The built-in batch pricing tier calculator and price revision simulator help you respond immediately to raw material and energy cost increases.",
+    seoH2_3: "Calculation Logic & Yield Formula",
+    seoLi1: "True Mfg Cost: Total material, machining, setup, and fixed outsource costs are divided by (1 - scrapRate/100) to accurately reflect yield loss.",
+    seoLi2: "Recommended Unit Price: Computed as True Mfg Cost ÷ (1 - targetMargin/100) to protect target gross margin.",
+    seoLi3: "Breakeven & Reverse Calc: Determine how many pieces recover NRE, and apply the minimum lot size required for a buyer's target unit price in one click.",
+    seoH2_4: "Frequently Asked Questions (FAQ)",
+    faqQ1: "Q1. Are my hourly rates or machine presets sent to any external server?",
+    faqA1: "No. All calculations and saved data remain completely offline inside your browser's LocalStorage.",
+    faqQ2: "Q2. Does this tool support global currencies and FX memos?",
+    faqA2: "Yes. It supports 8 major languages plus AUTO detection, customizable currency symbols, decimal settings, and an offline reference FX memo.",
+    about_link: "About & Operator Info",
+    privacy_link: "Privacy Policy",
+    linkTerms: "Terms & Legal Disclaimer",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ Side-by-Side Scenario Comparison",
+    btnCopyCompare: "📋 Copy Comparison Memo",
+    modalTermsTitle: "Terms of Use & Legal Disclaimer",
+    modalTermsP1: "1. This tool is provided free of charge. All calculations and storage operate locally in your browser.",
+    modalTermsP2: "2. The developer makes no warranties regarding accuracy or fitness for a particular purpose and assumes no liability for any damages or disputes arising from use of this tool.",
+    modalTermsP3: "3. Contact: kasimayu@orion.ocn.ne.jp",
+    btnClose: "Close",
+    txtPcs: "pcs",
+    txtHours: "hrs",
+    txtTotalTime: "Total Time",
+    txtSetupRatioSub: "Setup Share",
+    txtSeparateTooling: "+ Separate Tooling",
+    txtIncludedTooling: "Tooling Amortized",
+    txtAmortizePerPc: "Incl. NRE/pc",
+    txtNoTooling: "No Tooling Cost (0)",
+    txtFxTotal: "Ref FX Total",
+    txtFxProfit: "Ref FX Profit",
+    txtBreakevenImpossible: "Cannot recover tooling cost at current margin (Unachievable)",
+    txtReverseImpossible: "Target price is below marginal unit cost; unachievable at any volume.",
+    txtReverseSuccess: "Minimum order qty to reach target price: ",
+    txtReversePrompt: "Enter a target unit price to reverse-calculate required batch size",
+    txtNoPresets: "No presets saved (save current rates above)",
+    txtNoHistory: "No saved quote scenarios yet",
+    txtLotDefault: "Batch Quote",
+    btnLoad: "Load",
+    btnDelete: "Delete",
+    toastCopied: "Copied to clipboard",
+    toastSaved: "Quote scenario saved",
+    toastPresetSaved: "Machine preset saved",
+    toastPresetFull: "Maximum 5 presets allowed",
+    toastShared: "Share text & URL copied",
+    toastCsvDownloaded: "CSV downloaded",
+    toastSelectTwo: "Please select exactly 2 scenarios to compare",
+    shareText: "Free CNC Machining, Setup Cost & Tooling ROI Calculator v2: ",
+    repClientHeader: "[QUOTATION ESTIMATE]",
+    repInternalHeader: "[INTERNAL COST & MARGIN SHEET]",
+    repPart: "Part / Project",
+    repQty: "Order Quantity",
+    repUnitPrice: "Unit Price",
+    repLotTotal: "Parts Subtotal",
+    repTooling: "Tooling / NRE Charge",
+    repGrandTotal: "Total Quote Amount",
+    repTierTitle: "--- Volume Pricing Tiers ---",
+    repTrueCost: "True Mfg Cost/pc",
+    repMargin: "Target Gross Margin",
+    repSetupCost: "Total Setup Cost",
+    repBreakeven: "Tooling Breakeven Qty",
+    cmpItem: "Metric",
+    cmpPlanA: "Plan A",
+    cmpPlanB: "Plan B",
+    cmpDiff: "Diff (B-A)"
+  },
+  zh: {
+    appTitle: "精密加工报价·调机成本与模具摊销ROI计算器 v2 | CNC Machining Cost Calculator",
+    headerH1: "精密加工报价·调机成本与模具摊销ROI计算器 v2",
+    headerSub: "CNC加工报价估算 · 调机换线成本 · 模具治具盈亏平衡数量模拟",
+    btnShare: "分享工具",
+    secInputTitle: "1. 加工参数、机台费率与初期费用输入",
+    btnReset: "重置",
+    lblPartName: "零件 / 项目名称（备注）",
+    phPartName: "例：SUS304 精密支架",
+    lblCurrency: "货币符号与小数位数",
+    optDec0: "0位小数",
+    optDec2: "2位小数",
+    optDec3: "3位小数",
+    lblLotQty: "订单批量数量（件）",
+    lblUnitMatCost: "单件材料及外协费",
+    lblLotFixedOutsource: "整批固定外协费（最低消费/运费）",
+    hintLotFixed: "表面处理、热处理最低收费、包装运费等",
+    lblCycleTime: "单件净加工时间",
+    unitMin: "分钟",
+    unitSec: "秒",
+    btnToggleCycleHelper: "＋ 合并多工序时间",
+    cycleHelperTitle: "工序时间合并辅助（按当前分/秒单位输入）",
+    btnApplyCycleSum: "填入总计",
+    lblProcRough: "粗加工",
+    lblProcFinish: "精加工",
+    lblProcDrill: "钻孔等",
+    lblProcInspect: "检测等",
+    lblSetupTime: "调机换线及编程准备时间（分钟）",
+    lblSetupRate: "调机/编程费率（人工+停机单价/小时）",
+    lblRunRate: "批量自动加工费率（设备运行单价/小时）",
+    lblScrapRate: "不良率 / 损耗率（%）",
+    hintScrapFormula: "※良率反算公式：成本 ÷ (1 - r/100)",
+    presetTitle: "⚙️ 我的设备费率预设（最多保存5项）",
+    phPresetName: "设备名 (例: 五轴加工中心)",
+    btnSavePreset: "保存",
+    lblToolingCost: "模具 / 专用治具 / 初期设计费",
+    lblTargetMargin: "目标毛利率（%）",
+    lblBillingMode: "初期费用（模具/治具）结算方式",
+    modePatternA: "模式A：初期费用单独收取（不计入单价）",
+    modePatternB: "模式B：分摊计入产品单价",
+    lblAmortizeQty: "预计分摊数量（多少件收回初期费用）",
+    hintAmortizeQty: "例：即使试制10件，若按量产500件摊销请输入500",
+    fxPanelTitle: "💱 参考汇率简易换算备注（可选·离线）",
+    lblFxSymbol: "本币符号（例：¥, $）",
+    lblFxRate: "换算汇率（例：150）",
+    phFxRate: "例：150",
+    secResultTitle: "2. 报价模拟结果与导出",
+    kpiQuoteUnit: "建议销售单价（每件）",
+    kpiQuoteTotal: "批量报价总额",
+    kpiTrueCost: "单件实际制造成本",
+    kpiBreakeven: "模具初期费用盈亏平衡数量",
+    warnOverAmortize: "※订单数量已超过预计分摊数量（请注意模具费超额回收）",
+    chartCostTitle: "📊 单件实际制造成本构成比（含良率反算）",
+    noteScrapFormulaResult: "※不良损耗按良率反算方式（成本 ÷ (1 - r/100)）计算。",
+    lgMat: "①材料/变动费",
+    lgRun: "②自动加工费",
+    lgSetup: "③调机费分摊",
+    lgFixed: "④固定外协分摊",
+    lgScrap: "⑤不良损耗增量",
+    lgTooling: "⑥模具摊销费",
+    simBarTitle: "📈 调价影响试算条（材料/费率涨跌）",
+    lblSimMatDelta: "材料费变动（%）",
+    lblSimRateDelta: "机台费率变动（%）",
+    simDeltaNone: "输入变动百分比即可对比调价前后的单价差额与涨幅",
+    simDeltaPrefix: "调价试算：",
+    lblReverseTarget: "🔍 采购反推模式：目标销售单价",
+    phTargetPrice: "输入目标单价",
+    btnApplyReverseQty: "填入订单数量",
+    lblCopyFormat: "客户报价复制格式：",
+    fmtBullet: "列表格式",
+    fmtTable: "表格文本",
+    btnCopyClient: "📋 复制客户报价单（隐藏毛利）",
+    btnCopyInternal: "🔒 复制内部成本核算单",
+    btnSaveScenario: "💾 保存此报价方案至对比列表",
+    disclaimerResult: "※本工具计算的制造成本、建议单价、盈亏平衡数量、反推批量及调价影响仅供参考，不保证准确性或实际利润。实际报价、合同签署及设备投资决策责任均由用户自行承担。",
+    secTierTitle: "3. 阶梯报价表（批量折扣速查）",
+    btnDownloadCsv: "⬇️ 下载CSV (Excel适用)",
+    lblCustomTiers: "添加自定义数量（最多2栏）：",
+    phCustomQty1: "自定义数量1",
+    phCustomQty2: "自定义数量2",
+    thQty: "订单数量",
+    thUnitCost: "实际成本/件",
+    thQuoteUnit: "建议单价/件",
+    thLotTotal: "批量总额",
+    thSetupRatio: "调机费占比",
+    secHistoryTitle: "4. 已保存报价方案对比（LocalStorage）",
+    btnCompareTwo: "⚖️ 对比2个方案",
+    btnClearHistory: "清空记录",
+    seoH2_1: "精密机加工报价与调机换线成本核算的重要性",
+    seoP_1: "在精密零件加工和手板打样工厂中，从打样小批量到批量生产的快速准确报价直接决定接单率。本工具将调机编程费率与自动加工费率分离，并计入外协最低消费与良品率损耗。",
+    seoH2_2: "模具摊销数量模拟与材料涨价调价试算",
+    seoP_2: "一键切换模具费单独收取（模式A）或按预计产量分摊进单价（模式B），并内置调价影响试算条，帮助工厂快速应对原材料和电费上涨。",
+    seoH2_3: "计算逻辑与良率反算方式说明",
+    seoLi1: "实际制造成本：材料、加工、调机与固定外协总费用除以 (1 - 不良率/100) 反算损耗。",
+    seoLi2: "建议单价：按“实际成本 ÷ (1 - 目标毛利率/100)”确保目标毛利。",
+    seoLi3: "盈亏平衡与反推：支持计算模具回本数量，并可一键将采购目标单价对应的最小批量填入订单栏。",
+    seoH2_4: "常见问题（FAQ）",
+    faqQ1: "Q1. 输入的单价和设备预设会上传到外部服务器吗？",
+    faqA1: "不会。所有计算与数据均仅保存在您本地浏览器的 LocalStorage 中。",
+    faqQ2: "Q2. 是否支持多币种及海外客户报价？",
+    faqA2: "支持。内置8种主流语言及AUTO自动识别，支持自定义货币符号、小数位与离线参考汇率备注。",
+    about_link: "关于我们与运营信息",
+    privacy_link: "隐私政策",
+    linkTerms: "使用条款与免责声明",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ 报价方案并排对比",
+    btnCopyCompare: "📋 复制对比备忘",
+    modalTermsTitle: "使用条款与法律免责声明",
+    modalTermsP1: "1. 本服务免费提供，所有计算与存储均在本地浏览器完成。",
+    modalTermsP2: "2. 开发者不对计算结果的准确性作任何保证，亦不承担因使用本工具引发的任何损失责任。",
+    modalTermsP3: "3. 联系邮箱：kasimayu@orion.ocn.ne.jp",
+    btnClose: "关闭",
+    txtPcs: "件",
+    txtHours: "小时",
+    txtTotalTime: "总工时",
+    txtSetupRatioSub: "调机费占比",
+    txtSeparateTooling: "另计初期模具费",
+    txtIncludedTooling: "单价已含摊销费",
+    txtAmortizePerPc: "含单件摊销",
+    txtNoTooling: "无初期模具费 (0)",
+    txtFxTotal: "参考折算总额",
+    txtFxProfit: "参考折算毛利",
+    txtBreakevenImpossible: "当前毛利下无法收回初期费用（无法达成）",
+    txtReverseImpossible: "目标单价低于单件变动成本，无论增加多少批量均无法达成。",
+    txtReverseSuccess: "达成目标单价所需的最小订购批量：",
+    txtReversePrompt: "输入目标单价即可自动反推所需最小批量",
+    txtNoPresets: "暂无预设（可保存上方当前费率）",
+    txtNoHistory: "暂无已保存的报价方案",
+    txtLotDefault: "批量报价",
+    btnLoad: "载入",
+    btnDelete: "删除",
+    toastCopied: "已复制到剪贴板",
+    toastSaved: "报价方案已保存",
+    toastPresetSaved: "设备预设已保存",
+    toastPresetFull: "最多可保存5个设备预设",
+    toastShared: "分享文案与链接已复制",
+    toastCsvDownloaded: "CSV已下载",
+    toastSelectTwo: "请勾选2个需要对比的方案",
+    shareText: "精密加工报价·调机成本与模具摊销ROI模拟器 v2（免费）：",
+    repClientHeader: "【产品报价估算单】",
+    repInternalHeader: "【内部成本与毛利核算单】",
+    repPart: "零件/项目名称",
+    repQty: "订购数量",
+    repUnitPrice: "产品单价",
+    repLotTotal: "产品小计",
+    repTooling: "模具/治具初期费",
+    repGrandTotal: "报价总金额",
+    repTierTitle: "--- 阶梯批量单价参考 ---",
+    repTrueCost: "单件实际制造成本",
+    repMargin: "目标毛利率",
+    repSetupCost: "调机费用合计",
+    repBreakeven: "初期费用盈亏平衡数量",
+    cmpItem: "项目",
+    cmpPlanA: "方案A",
+    cmpPlanB: "方案B",
+    cmpDiff: "差额 (B-A)"
+  },
+  ko: {
+    appTitle: "정밀가공 단가견적·셋업비용 및 금형상각 ROI 계산기 v2 | CNC Machining Cost Calculator",
+    headerH1: "정밀가공 단가견적·셋업비용 및 금형상각 ROI 계산기 v2",
+    headerSub: "CNC 가공 견적 계산기 · 셋업/준비 비용 계산 · 금형 상각 손익분기 시뮬레이션",
+    btnShare: "도구 공유",
+    secInputTitle: "1. 가공 조건·임률·초기비용 입력",
+    btnReset: "초기화",
+    lblPartName: "부품 / 프로젝트명 (메모)",
+    phPartName: "예: SUS304 정밀 브래킷",
+    lblCurrency: "통화 기호 및 소수점 자릿수",
+    optDec0: "0자리",
+    optDec2: "2자리",
+    optDec3: "3자리",
+    lblLotQty: "주문 로트 수량 (개)",
+    lblUnitMatCost: "개당 재료비·외주비",
+    lblLotFixedOutsource: "로트 일괄 고정비 (외주 최소비용 등)",
+    hintLotFixed: "아노다이징, 열처리 미니멈 차지, 포장 배송비 등",
+    lblCycleTime: "개당 순수 가공 시간",
+    unitMin: "분",
+    unitSec: "초",
+    btnToggleCycleHelper: "＋ 복수 공정 시간 합산",
+    cycleHelperTitle: "공정별 시간 합산 보조 (현재 분/초 단위 입력)",
+    btnApplyCycleSum: "합계 반영",
+    lblProcRough: "황삭",
+    lblProcFinish: "정삭",
+    lblProcDrill: "드릴링 등",
+    lblProcInspect: "검사 등",
+    lblSetupTime: "셋업·프로그램 준비 시간 (분)",
+    lblSetupRate: "셋업·프로그램 임률 (작업자+정지단가/시간)",
+    lblRunRate: "양산·자동운전 임률 (기계가동단가/시간)",
+    lblScrapRate: "불량률·로스율 (%)",
+    hintScrapFormula: "※수율 역산 공식: 원가 ÷ (1 - r/100)",
+    presetTitle: "⚙️ 내 설비 임률 프리셋 (최대 5개 저장)",
+    phPresetName: "설비명 (예: 5축 MCT)",
+    btnSavePreset: "등록",
+    lblToolingCost: "금형·전용지그·초기설계비",
+    lblTargetMargin: "목표 마진율 (%)",
+    lblBillingMode: "초기비용 (금형·지그) 청구 방식",
+    modePatternA: "패턴A: 초기비용 별도 청구 (단가 미포함)",
+    modePatternB: "패턴B: 제품 단가에 상각비 포함",
+    lblAmortizeQty: "상각 예정 수량 (몇 개로 초기비용 회수)",
+    hintAmortizeQty: "예: 시제품 10개 주문이라도 양산 500개 기준 상각 시 500 입력",
+    fxPanelTitle: "💱 참고 환율 간편 환산 메모 (선택·오프라인)",
+    lblFxSymbol: "자국 통화 기호 (예: ¥, $)",
+    lblFxRate: "환산 환율 (예: 150)",
+    phFxRate: "예: 150",
+    secResultTitle: "2. 즉시 견적 시뮬레이션 결과 및 출력",
+    kpiQuoteUnit: "적정 판매 단가 (개당)",
+    kpiQuoteTotal: "로트 견적 총액",
+    kpiTrueCost: "개당 실질 제조원가",
+    kpiBreakeven: "금형·초기비용 손익분기 수량",
+    warnOverAmortize: "※주문 수량이 상각 예정 수량을 초과했습니다 (금형비 과다 회수 주의)",
+    chartCostTitle: "📊 개당 실질 제조원가 구성비 (수율 역산 반영)",
+    noteScrapFormulaResult: "※불량 로스는 수율 역산 방식(원가 ÷ (1 - r/100))으로 산출됩니다.",
+    lgMat: "①재료/변동비",
+    lgRun: "②자동가공비",
+    lgSetup: "③셋업비 안분",
+    lgFixed: "④외주고정비 안분",
+    lgScrap: "⑤불량 로스 증분",
+    lgTooling: "⑥금형 상각비",
+    simBarTitle: "📈 단가 인상 영향 시산 바 (재료/임률 변동)",
+    lblSimMatDelta: "재료비 변동 (%)",
+    lblSimRateDelta: "임률 변동 (%)",
+    simDeltaNone: "변동률(%)을 입력하면 인상 전후 단가 차액 및 상승률을 비교합니다",
+    simDeltaPrefix: "시산 결과: ",
+    lblReverseTarget: "🔍 구매담당 역산: 목표 판매 단가 (타겟 단가)",
+    phTargetPrice: "목표 단가 입력",
+    btnApplyReverseQty: "이 수량을 주문 로트에 적용",
+    lblCopyFormat: "고객 제출용 복사 형식:",
+    fmtBullet: "목록형",
+    fmtTable: "표 형식 텍스트",
+    btnCopyClient: "📋 고객 제출용 복사 (마진 비표시)",
+    btnCopyInternal: "🔒 사내 원가·품의용 복사",
+    btnSaveScenario: "💾 이 견적 패턴 저장 및 비교 목록 추가",
+    disclaimerResult: "※산출된 제조원가, 적정단가, 손익분기 수량, 역산 로트수 및 인상 영향액은 입력값 기준의 참고치이며 정확성이나 실제 이익을 보장하지 않습니다. 실제 견적 및 계약, 투자 판단의 책임은 사용자 본인에게 있습니다.",
+    secTierTitle: "3. 수량별 계단 견적 (볼륨 디스카운트 조견표)",
+    btnDownloadCsv: "⬇️ CSV 다운로드 (Excel 호환)",
+    lblCustomTiers: "임의 수량 추가 (최대 2칸):",
+    phCustomQty1: "임의 수량1",
+    phCustomQty2: "임의 수량2",
+    thQty: "주문 수량",
+    thUnitCost: "실질원가/개",
+    thQuoteUnit: "적정단가/개",
+    thLotTotal: "로트 총액",
+    thSetupRatio: "셋업비 비중",
+    secHistoryTitle: "4. 저장된 견적 패턴 비교 목록 (LocalStorage)",
+    btnCompareTwo: "⚖️ 2개 안 비교",
+    btnClearHistory: "전체 삭제",
+    seoH2_1: "정밀 기계가공 견적 계산 및 셋업 비용 산출의 중요성",
+    seoP_1: "정밀부품 가공 및 시제품 제작 현장에서는 소량 시제품부터 양산까지의 신속한 견적 제시가 수주율을 좌우합니다. 본 도구는 셋업 임률과 자동가공 임률을 분리하고 외주 최소비용 및 불량 로스까지 반영합니다.",
+    seoH2_2: "금형 상각 수량 시뮬레이션 및 재료비 인상 단가 계산",
+    seoP_2: "금형·지그 초기투자를 별도 청구할지(패턴A), 예정 수량으로 나누어 단가에 포함할지(패턴B) 원클릭으로 비교하며, 재료비/임률 인상 시 단가 변동폭을 즉시 확인할 수 있습니다.",
+    seoH2_3: "계산 로직 및 수율 역산 방식 안내",
+    seoLi1: "실질 제조원가: 재료·가공·셋업·외주고정비 합계를 (1 - 불량률/100)으로 나누어 로스를 반영합니다.",
+    seoLi2: "적정 판매단가: 목표 마진율 확보를 위해 실질 제조원가 ÷ (1 - 목표 마진율/100)으로 계산합니다.",
+    seoLi3: "손익분기 및 역산: 초기비용 회수 수량 산출 및 목표 단가 달성 최소 로트수 원클릭 반영을 지원합니다.",
+    seoH2_4: "자주 묻는 질문 (FAQ)",
+    faqQ1: "Q1. 입력한 임률이나 설비 프리셋이 외부 서버로 전송되나요?",
+    faqA1: "아니요. 모든 계산과 데이터 저장은 브라우저 내부(LocalStorage)에서만 오프라인으로 처리됩니다.",
+    faqQ2: "Q2. 해외 거래처용 영문 견적 및 외화 환산 메모도 지원하나요?",
+    faqA2: "네. 주요 8개 언어+AUTO 자동 감지와 통화 기호, 소수점, 오프라인 참고 환율 메모를 지원합니다.",
+    about_link: "운영자 정보 및 사이트 소개",
+    privacy_link: "개인정보처리방침",
+    linkTerms: "이용약관 및 법적 면책조항",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ 견적 패턴 2안 나란히 비교",
+    btnCopyCompare: "📋 비교 메모 복사",
+    modalTermsTitle: "이용약관 및 법적 면책조항",
+    modalTermsP1: "1. 본 서비스는 무료로 제공되며 모든 계산 및 저장은 브라우저 내에서 완결됩니다.",
+    modalTermsP2: "2. 운영자는 계산 결과의 정확성을 보증하지 않으며 이용으로 인한 어떠한 손해에 대해서도 책임을 지지 않습니다.",
+    modalTermsP3: "3. 문의처: kasimayu@orion.ocn.ne.jp",
+    btnClose: "닫기",
+    txtPcs: "개",
+    txtHours: "시간",
+    txtTotalTime: "총 가동시간",
+    txtSetupRatioSub: "셋업비 비중",
+    txtSeparateTooling: "초기비용 별도",
+    txtIncludedTooling: "단가에 상각비 포함",
+    txtAmortizePerPc: "개당 상각비",
+    txtNoTooling: "초기비용 없음 (0)",
+    txtFxTotal: "참고 환산 총액",
+    txtFxProfit: "참고 환산 마진",
+    txtBreakevenImpossible: "현재 마진율로는 초기비용을 회수할 수 없습니다",
+    txtReverseImpossible: "목표 단가가 개당 변동원가보다 낮아 수량을 늘려도 달성 불가합니다.",
+    txtReverseSuccess: "목표 단가 달성을 위한 최소 발주 수량: ",
+    txtReversePrompt: "목표 판매 단가를 입력하면 필요 로트수를 자동 역산합니다",
+    txtNoPresets: "등록된 프리셋 없음 (위에서 현재 임률 등록 가능)",
+    txtNoHistory: "저장된 견적 패턴이 없습니다",
+    txtLotDefault: "로트 견적",
+    btnLoad: "불러오기",
+    btnDelete: "삭제",
+    toastCopied: "클립보드에 복사되었습니다",
+    toastSaved: "견적 패턴이 저장되었습니다",
+    toastPresetSaved: "설비 프리셋이 등록되었습니다",
+    toastPresetFull: "프리셋은 최대 5개까지 저장 가능합니다",
+    toastShared: "공유 문구와 URL이 복사되었습니다",
+    toastCsvDownloaded: "CSV가 다운로드되었습니다",
+    toastSelectTwo: "비교할 견적 패턴 2개를 선택해주세요",
+    shareText: "정밀가공 단가견적·셋업비용 및 금형상각 ROI 시뮬레이터 v2 (무료): ",
+    repClientHeader: "[견적서 개산 내역]",
+    repInternalHeader: "[사내 원가·채산성 검토 메모]",
+    repPart: "부품/프로젝트명",
+    repQty: "주문 수량",
+    repUnitPrice: "제품 단가",
+    repLotTotal: "제품 소계",
+    repTooling: "금형·지그 초기비용",
+    repGrandTotal: "견적 총액",
+    repTierTitle: "--- 수량별 단가 조견표 ---",
+    repTrueCost: "실질 제조원가/개",
+    repMargin: "목표 마진율",
+    repSetupCost: "셋업비 합계",
+    repBreakeven: "초기비용 손익분기 수량",
+    cmpItem: "항목",
+    cmpPlanA: "안 A",
+    cmpPlanB: "안 B",
+    cmpDiff: "차액 (B-A)"
+  },
+es: {
+    appTitle: "Calculadora de Costos CNC, Utillaje y Lotes v2 | CNC Machining Cost Calculator",
+    headerH1: "Calculadora de Cotización CNC, Preparación y Amortización de Moldes v2",
+    headerSub: "Simulador offline de costos de mecanizado, tiempo de setup y retorno de utillaje",
+    btnShare: "Compartir",
+    secInputTitle: "1. Parámetros de Mecanizado, Tarifas y Utillaje",
+    btnReset: "Reiniciar",
+    lblPartName: "Nombre de Pieza / Proyecto",
+    phPartName: "Ej.: Soporte de precisión SUS304",
+    lblCurrency: "Moneda y Decimales",
+    optDec0: "0 dec",
+    optDec2: "2 dec",
+    optDec3: "3 dec",
+    lblLotQty: "Cantidad del Lote (uds)",
+    lblUnitMatCost: "Costo Material / Subcontrata por ud",
+    lblLotFixedOutsource: "Costo Fijo por Lote (Mínimo externo / Envío)",
+    hintLotFixed: "Cargo mínimo de anodizado, tratamiento térmico, embalaje",
+    lblCycleTime: "Tiempo Neto de Ciclo por ud",
+    unitMin: "min",
+    unitSec: "seg",
+    btnToggleCycleHelper: "+ Sumar tiempos de procesos",
+    cycleHelperTitle: "Ayuda de suma por operación (use unidad min/seg actual)",
+    btnApplyCycleSum: "Aplicar suma",
+    lblProcRough: "Desbaste",
+    lblProcFinish: "Acabado",
+    lblProcDrill: "Taladrado",
+    lblProcInspect: "Inspección",
+    lblSetupTime: "Tiempo de Preparación / Programación (min)",
+    lblSetupRate: "Tarifa de Preparación (Operario + Máquina parada/h)",
+    lblRunRate: "Tarifa de Producción Automática (Máquina/h)",
+    lblScrapRate: "Tasa de Merma / Desecho (%)",
+    hintScrapFormula: "*Fórmula de rendimiento: Costo ÷ (1 - r/100)",
+    presetTitle: "⚙️ Mis Tarifas de Máquina (Máx. 5)",
+    phPresetName: "Máquina (ej. 5 Ejes)",
+    btnSavePreset: "Guardar",
+    lblToolingCost: "Costo de Molde / Utillaje / Ingeniería NRE",
+    lblTargetMargin: "Margen Bruto Objetivo (%)",
+    lblBillingMode: "Modo de Cobro de Utillaje / NRE",
+    modePatternA: "Patrón A: Cobro separado (No en precio unitario)",
+    modePatternB: "Patrón B: Amortizado en precio unitario",
+    lblAmortizeQty: "Cantidad de Amortización (uds para recuperar NRE)",
+    hintAmortizeQty: "Ej.: Ingrese 500 para amortizar en 500 uds aunque cotice 10 uds",
+    fxPanelTitle: "💱 Nota de Tipo de Cambio de Referencia (Opcional)",
+    lblFxSymbol: "Moneda Local (ej.: ¥, $)",
+    lblFxRate: "Tipo de Cambio (ej.: 150)",
+    phFxRate: "ej.: 150",
+    secResultTitle: "2. Resultados Instantáneos y Exportación",
+    kpiQuoteUnit: "Precio Unitario Recomendado",
+    kpiQuoteTotal: "Total Cotización del Lote",
+    kpiTrueCost: "Costo Real de Fabricación / ud",
+    kpiBreakeven: "Punto de Equilibrio Utillaje",
+    warnOverAmortize: "*La cantidad del pedido supera la cantidad de amortización (cuidado con sobre-recuperar utillaje).",
+    chartCostTitle: "📊 Desglose del Costo Real Unitario",
+    noteScrapFormulaResult: "*La pérdida por merma se calcula con división de rendimiento: Costo ÷ (1 - r/100).",
+    lgMat: "1. Material/Var.",
+    lgRun: "2. Ciclo Auto",
+    lgSetup: "3. Prep./Setup",
+    lgFixed: "4. Fijo Externo",
+    lgScrap: "5. Pérdida Merma",
+    lgTooling: "6. Amort. Utillaje",
+    simBarTitle: "📈 Simulador de Revisión de Precios (Impacto %)",
+    lblSimMatDelta: "Variación Material (%)",
+    lblSimRateDelta: "Variación Tarifa (%)",
+    simDeltaNone: "Ingrese % de variación para comparar el impacto en el precio unitario",
+    simDeltaPrefix: "Impacto: ",
+    lblReverseTarget: "🔍 Modo Comprador: Precio Unitario Objetivo",
+    phTargetPrice: "Ingrese precio objetivo",
+    btnApplyReverseQty: "Fijar como Lote",
+    lblCopyFormat: "Formato de copia cliente:",
+    fmtBullet: "Lista viñetas",
+    fmtTable: "Tabla simple",
+    btnCopyClient: "📋 Copiar Cotización Cliente (Sin margen)",
+    btnCopyInternal: "🔒 Copiar Hoja Interna de Costos",
+    btnSaveScenario: "💾 Guardar Escenario para Comparar",
+    disclaimerResult: "*Los costos, precios unitarios, puntos de equilibrio y ajustes de precio son estimaciones referenciales basadas en sus datos y no garantizan exactitud ni beneficios reales. El usuario asume toda responsabilidad comercial.",
+    secTierTitle: "3. Tabla de Precios por Volumen (Descuentos por Escala)",
+    btnDownloadCsv: "⬇️ Descargar CSV (Excel)",
+    lblCustomTiers: "Añadir cantidad personalizada (Máx. 2):",
+    phCustomQty1: "Cant. 1",
+    phCustomQty2: "Cant. 2",
+    thQty: "Cantidad",
+    thUnitCost: "Costo Real/ud",
+    thQuoteUnit: "Precio/ud",
+    thLotTotal: "Total Lote",
+    thSetupRatio: "% Setup",
+    secHistoryTitle: "4. Escenarios Guardados (LocalStorage)",
+    btnCompareTwo: "⚖️ Comparar 2 Planes",
+    btnClearHistory: "Borrar Todo",
+    seoH2_1: "Importancia del Cálculo de Costos CNC y Tiempos de Preparación",
+    seoP_1: "En talleres de mecanizado de precisión y prototipos, la rapidez al cotizar desde lotes pequeños hasta producción en serie define el éxito comercial. Esta herramienta separa las tarifas de setup y ciclo automático e incluye cargos mínimos externos y merma.",
+    seoH2_2: "Simulación de Amortización de Moldes y Revisión de Precios",
+    seoP_2: "Compare cobrar el utillaje por separado (Patrón A) o amortizarlo en el precio unitario (Patrón B) con un clic, y evalúe el impacto de alzas en materiales o tarifas al instante.",
+    seoH2_3: "Lógica de Cálculo y Fórmula de Rendimiento",
+    seoLi1: "Costo real: suma de material, mecanizado, setup y fijos externos dividida por (1 - merma/100).",
+    seoLi2: "Precio recomendado: Costo real ÷ (1 - margen objetivo/100).",
+    seoLi3: "Equilibrio e inverso: calcule las unidades para recuperar utillaje y aplique el lote mínimo en un clic.",
+    seoH2_4: "Preguntas Frecuentes (FAQ)",
+    faqQ1: "Q1. ¿Se envían mis tarifas o datos a algún servidor externo?",
+    faqA1: "No. Todos los cálculos y datos se guardan exclusivamente en el almacenamiento local (LocalStorage) de su navegador.",
+    faqQ2: "Q2. ¿Soporta múltiples monedas y tipo de cambio de referencia?",
+    faqA2: "Sí. Incluye 8 idiomas con detección AUTO, símbolos de moneda personalizables y nota de cambio offline.",
+    about_link: "Acerca de y Operador",
+    privacy_link: "Política de Privacidad",
+    linkTerms: "Términos y Aviso Legal",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ Comparación de 2 Escenarios",
+    btnCopyCompare: "📋 Copiar Comparación",
+    modalTermsTitle: "Términos de Uso y Aviso Legal",
+    modalTermsP1: "1. Herramienta gratuita que opera íntegramente de forma local en su navegador.",
+    modalTermsP2: "2. El desarrollador no garantiza la exactitud de los cálculos ni asume responsabilidad por daños derivados de su uso.",
+    modalTermsP3: "3. Contacto: kasimayu@orion.ocn.ne.jp",
+    btnClose: "Cerrar",
+    txtPcs: "uds",
+    txtHours: "h",
+    txtTotalTime: "Tiempo Total",
+    txtSetupRatioSub: "Peso Setup",
+    txtSeparateTooling: "+ Utillaje Separado",
+    txtIncludedTooling: "Utillaje Amortizado",
+    txtAmortizePerPc: "Incl. NRE/ud",
+    txtNoTooling: "Sin costo de utillaje (0)",
+    txtFxTotal: "Ref. Total FX",
+    txtFxProfit: "Ref. Margen FX",
+    txtBreakevenImpossible: "No es posible recuperar el utillaje con el margen actual",
+    txtReverseImpossible: "El precio objetivo es inferior al costo variable unitario; inalcanzable.",
+    txtReverseSuccess: "Lote mínimo para alcanzar el precio objetivo: ",
+    txtReversePrompt: "Ingrese un precio objetivo para calcular el lote mínimo",
+    txtNoPresets: "Sin tarifas guardadas",
+    txtNoHistory: "Aún no hay escenarios guardados",
+    txtLotDefault: "Cotización Lote",
+    btnLoad: "Cargar",
+    btnDelete: "Eliminar",
+    toastCopied: "Copiado al portapapeles",
+    toastSaved: "Escenario guardado",
+    toastPresetSaved: "Tarifa guardada",
+    toastPresetFull: "Máximo 5 tarifas permitidas",
+    toastShared: "Enlace y texto copiados",
+    toastCsvDownloaded: "CSV descargado",
+    toastSelectTwo: "Seleccione exactamente 2 escenarios para comparar",
+    shareText: "Calculadora gratuita de cotización CNC, setup y amortización de utillaje v2: ",
+    repClientHeader: "[PRESUPUESTO ESTIMADO]",
+    repInternalHeader: "[HOJA INTERNA DE COSTOS Y MARGEN]",
+    repPart: "Pieza / Proyecto",
+    repQty: "Cantidad",
+    repUnitPrice: "Precio Unitario",
+    repLotTotal: "Subtotal Piezas",
+    repTooling: "Cargo Utillaje / NRE",
+    repGrandTotal: "Total Presupuesto",
+    repTierTitle: "--- Precios por Volumen ---",
+    repTrueCost: "Costo Real/ud",
+    repMargin: "Margen Objetivo",
+    repSetupCost: "Costo Total Setup",
+    repBreakeven: "Equilibrio Utillaje",
+    cmpItem: "Métrica",
+    cmpPlanA: "Plan A",
+    cmpPlanB: "Plan B",
+    cmpDiff: "Dif. (B-A)"
+  },
+  pt: {
+    appTitle: "Calculadora de Custos CNC, Ferramental e Lotes v2 | CNC Machining Cost Calculator",
+    headerH1: "Calculadora de Orçamento CNC, Setup e Amortização de Moldes v2",
+    headerSub: "Simulador offline de usinagem, custo de preparação e ROI de ferramental",
+    btnShare: "Compartilhar",
+    secInputTitle: "1. Parâmetros de Usinagem, Taxas e Ferramental",
+    btnReset: "Limpar",
+    lblPartName: "Nome da Peça / Projeto",
+    phPartName: "Ex.: Suporte de precisão SUS304",
+    lblCurrency: "Moeda e Casas Decimais",
+    optDec0: "0 dec",
+    optDec2: "2 dec",
+    optDec3: "3 dec",
+    lblLotQty: "Quantidade do Lote (pçs)",
+    lblUnitMatCost: "Custo Material / Terceiros por pç",
+    lblLotFixedOutsource: "Custo Fixo do Lote (Taxa mínima / Frete)",
+    hintLotFixed: "Taxa mínima de anodização, tratamento térmico, embalagem",
+    lblCycleTime: "Tempo Líquido de Ciclo por pç",
+    unitMin: "min",
+    unitSec: "seg",
+    btnToggleCycleHelper: "+ Somar tempos de etapas",
+    cycleHelperTitle: "Auxiliar de soma de operações (use unidade min/seg atual)",
+    btnApplyCycleSum: "Aplicar soma",
+    lblProcRough: "Desbaste",
+    lblProcFinish: "Acabamento",
+    lblProcDrill: "Furação",
+    lblProcInspect: "Inspeção",
+    lblSetupTime: "Tempo de Setup / Programação (min)",
+    lblSetupRate: "Taxa de Setup (Operador + Máquina parada/h)",
+    lblRunRate: "Taxa de Produção Automática (Máquina/h)",
+    lblScrapRate: "Taxa de Refugo / Perda (%)",
+    hintScrapFormula: "*Fórmula de rendimento: Custo ÷ (1 - r/100)",
+    presetTitle: "⚙️ Minhas Taxas de Máquina (Máx. 5)",
+    phPresetName: "Máquina (ex: 5 Eixos)",
+    btnSavePreset: "Salvar",
+    lblToolingCost: "Custo de Molde / Dispositivo / Projeto NRE",
+    lblTargetMargin: "Margem Bruta Alvo (%)",
+    lblBillingMode: "Cobrança de Ferramental / NRE",
+    modePatternA: "Padrão A: Cobrança separada (Fora do unitário)",
+    modePatternB: "Padrão B: Amortizado no preço unitário",
+    lblAmortizeQty: "Quantidade de Amortização (pçs para recuperar)",
+    hintAmortizeQty: "Ex.: Digite 500 para amortizar em 500 pçs mesmo cotando 10 pçs",
+    fxPanelTitle: "💱 Nota de Câmbio de Referência (Opcional)",
+    lblFxSymbol: "Moeda Local (ex.: R$, ¥)",
+    lblFxRate: "Taxa de Câmbio (ex.: 5.5)",
+    phFxRate: "ex.: 5.5",
+    secResultTitle: "2. Resultados Instantâneos e Exportação",
+    kpiQuoteUnit: "Preço Unitário Recomendado",
+    kpiQuoteTotal: "Total do Orçamento do Lote",
+    kpiTrueCost: "Custo Real de Fabricação / pç",
+    kpiBreakeven: "Ponto de Equilíbrio Ferramental",
+    warnOverAmortize: "*A quantidade do pedido excede a quantidade de amortização (atenção à recuperação excessiva).",
+    chartCostTitle: "📊 Composição do Custo Real Unitário",
+    noteScrapFormulaResult: "*A perda por refugo usa divisão de rendimento: Custo ÷ (1 - r/100).",
+    lgMat: "1. Material/Var.",
+    lgRun: "2. Ciclo Auto",
+    lgSetup: "3. Rateio Setup",
+    lgFixed: "4. Fixo Terceiros",
+    lgScrap: "5. Perda Refugo",
+    lgTooling: "6. Amort. Molde",
+    simBarTitle: "📈 Simulador de Reajuste (Impacto %)",
+    lblSimMatDelta: "Variação Material (%)",
+    lblSimRateDelta: "Variação Taxa (%)",
+    simDeltaNone: "Digite % de variação para comparar o impacto no preço unitário",
+    simDeltaPrefix: "Impacto: ",
+    lblReverseTarget: "🔍 Modo Comprador: Preço Unitário Alvo",
+    phTargetPrice: "Digite o preço alvo",
+    btnApplyReverseQty: "Definir como Lote",
+    lblCopyFormat: "Formato de cópia cliente:",
+    fmtBullet: "Lista",
+    fmtTable: "Tabela simples",
+    btnCopyClient: "📋 Copiar Orçamento Cliente (Sem margem)",
+    btnCopyInternal: "🔒 Copiar Planilha Interna de Custos",
+    btnSaveScenario: "💾 Salvar Cenário para Comparação",
+    disclaimerResult: "*Os custos, preços unitários e pontos de equilíbrio são estimativas baseadas nos dados inseridos e não garantem precisão ou lucro real. Toda responsabilidade comercial pertence ao usuário.",
+    secTierTitle: "3. Tabela de Preços por Volume (Desconto Progressivo)",
+    btnDownloadCsv: "⬇️ Baixar CSV (Excel)",
+    lblCustomTiers: "Adicionar qtd. personalizada (Máx. 2):",
+    phCustomQty1: "Qtd. 1",
+    phCustomQty2: "Qtd. 2",
+    thQty: "Qtd. Pedido",
+    thUnitCost: "Custo Real/pç",
+    thQuoteUnit: "Preço/pç",
+    thLotTotal: "Total Lote",
+    thSetupRatio: "% Setup",
+    secHistoryTitle: "4. Cenários Salvos (LocalStorage)",
+    btnCompareTwo: "⚖️ Comparar 2 Planos",
+    btnClearHistory: "Limpar Tudo",
+    seoH2_1: "Importância do Cálculo de Custos CNC e Tempo de Setup",
+    seoP_1: "Em oficinas de usinagem de precisão e protótipos, a agilidade na cotação de pequenos lotes até produção em série define a taxa de fechamento. Esta ferramenta separa taxas de setup e ciclo automático, incluindo taxas mínimas de terceiros e refugo.",
+    seoH2_2: "Simulação de Amortização de Moldes e Reajuste de Preços",
+    seoP_2: "Compare cobrar o ferramental separadamente (Padrão A) ou amortizá-lo no preço unitário (Padrão B) com um toque e simule o impacto de aumentos de matéria-prima e energia.",
+    seoH2_3: "Lógica de Cálculo e Fórmula de Rendimento",
+    seoLi1: "Custo real: soma de material, usinagem, setup e fixos dividida por (1 - refugo/100).",
+    seoLi2: "Preço recomendado: Custo real ÷ (1 - margem alvo/100).",
+    seoLi3: "Equilíbrio e inverso: calcule as peças para recuperar ferramental e aplique o lote mínimo em um clique.",
+    seoH2_4: "Perguntas Frequentes (FAQ)",
+    faqQ1: "Q1. Minhas taxas ou dados são enviados para algum servidor externo?",
+    faqA1: "Não. Todos os cálculos e dados permanecem 100% offline no LocalStorage do seu navegador.",
+    faqQ2: "Q2. Suporta moedas internacionais e nota de câmbio?",
+    faqA2: "Sim. Suporta 8 idiomas com detecção AUTO, símbolos de moeda personalizáveis e câmbio de referência offline.",
+    about_link: "Sobre e Operador",
+    privacy_link: "Política de Privacidade",
+    linkTerms: "Termos e Aviso Legal",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ Comparação de 2 Cenários",
+    btnCopyCompare: "📋 Copiar Comparação",
+    modalTermsTitle: "Termos de Uso e Aviso Legal",
+    modalTermsP1: "1. Ferramenta gratuita que funciona totalmente offline no seu navegador.",
+    modalTermsP2: "2. O desenvolvedor não garante a precisão dos cálculos nem assume responsabilidade por danos decorrentes do uso.",
+    modalTermsP3: "3. Contato: kasimayu@orion.ocn.ne.jp",
+    btnClose: "Fechar",
+    txtPcs: "pçs",
+    txtHours: "h",
+    txtTotalTime: "Tempo Total",
+    txtSetupRatioSub: "Peso Setup",
+    txtSeparateTooling: "+ Ferramental Separado",
+    txtIncludedTooling: "Ferramental Amortizado",
+    txtAmortizePerPc: "Incl. NRE/pç",
+    txtNoTooling: "Sem custo de ferramental (0)",
+    txtFxTotal: "Ref. Total Câmbio",
+    txtFxProfit: "Ref. Lucro Câmbio",
+    txtBreakevenImpossible: "Não é possível recuperar o ferramental com a margem atual",
+    txtReverseImpossible: "O preço alvo é menor que o custo variável unitário; inatingível.",
+    txtReverseSuccess: "Lote mínimo para atingir o preço alvo: ",
+    txtReversePrompt: "Digite um preço alvo para calcular o lote mínimo",
+    txtNoPresets: "Nenhuma taxa salva",
+    txtNoHistory: "Nenhum cenário salvo ainda",
+    txtLotDefault: "Orçamento Lote",
+    btnLoad: "Carregar",
+    btnDelete: "Excluir",
+    toastCopied: "Copiado para a área de transferência",
+    toastSaved: "Cenário salvo",
+    toastPresetSaved: "Taxa salva",
+    toastPresetFull: "Máximo de 5 taxas permitidas",
+    toastShared: "Texto e link copiados",
+    toastCsvDownloaded: "CSV baixado",
+    toastSelectTwo: "Selecione exatamente 2 cenários para comparar",
+    shareText: "Calculadora gratuita de orçamento CNC, setup e ROI de ferramental v2: ",
+    repClientHeader: "[ORÇAMENTO ESTIMADO]",
+    repInternalHeader: "[PLANILHA INTERNA DE CUSTOS E MARGEM]",
+    repPart: "Peça / Projeto",
+    repQty: "Quantidade",
+    repUnitPrice: "Preço Unitário",
+    repLotTotal: "Subtotal Peças",
+    repTooling: "Custo Ferramental / NRE",
+    repGrandTotal: "Total do Orçamento",
+    repTierTitle: "--- Preços por Volume ---",
+    repTrueCost: "Custo Real/pç",
+    repMargin: "Margem Alvo",
+    repSetupCost: "Custo Total Setup",
+    repBreakeven: "Equilíbrio Ferramental",
+    cmpItem: "Métrica",
+    cmpPlanA: "Plano A",
+    cmpPlanB: "Plano B",
+    cmpDiff: "Dif. (B-A)"
+  },
+  fr: {
+    appTitle: "Calculateur Coût Usinage CNC, Outillage et Lots v2 | CNC Machining Cost Calculator",
+    headerH1: "Calculateur de Devis CNC, Réglage et Amortissement d'Outillage v2",
+    headerSub: "Simulateur hors-ligne de coût d'usinage, temps de réglage et ROI moules",
+    btnShare: "Partager",
+    secInputTitle: "1. Paramètres d'Usinage, Taux Horaires et Outillage",
+    btnReset: "Réinitialiser",
+    lblPartName: "Nom de la Pièce / Projet",
+    phPartName: "Ex. : Support précision SUS304",
+    lblCurrency: "Devise et Décimales",
+    optDec0: "0 déc",
+    optDec2: "2 déc",
+    optDec3: "3 déc",
+    lblLotQty: "Quantité du Lot (pcs)",
+    lblUnitMatCost: "Coût Matière / Sous-traitance par pc",
+    lblLotFixedOutsource: "Coût Fixe du Lot (Minimum sous-traitance / Port)",
+    hintLotFixed: "Forfait minimum anodisation, traitement thermique, emballage",
+    lblCycleTime: "Temps de Cycle Net par pc",
+    unitMin: "min",
+    unitSec: "sec",
+    btnToggleCycleHelper: "+ Additionner opérations",
+    cycleHelperTitle: "Aide au cumul des temps (unité min/sec actuelle)",
+    btnApplyCycleSum: "Appliquer",
+    lblProcRough: "Ébauche",
+    lblProcFinish: "Finition",
+    lblProcDrill: "Perçage",
+    lblProcInspect: "Contrôle",
+    lblSetupTime: "Temps de Réglage / Programmation (min)",
+    lblSetupRate: "Taux Horaire Réglage (Opérateur + Machine arrêtée/h)",
+    lblRunRate: "Taux Horaire Production Auto (Machine/h)",
+    lblScrapRate: "Taux de Rebut / Perte (%)",
+    hintScrapFormula: "*Formule rendement : Coût ÷ (1 - r/100)",
+    presetTitle: "⚙️ Mes Taux Machines (Max 5)",
+    phPresetName: "Machine (ex: 5 Axes)",
+    btnSavePreset: "Enreg.",
+    lblToolingCost: "Coût Moule / Outillage / Étude NRE",
+    lblTargetMargin: "Marge Brute Cible (%)",
+    lblBillingMode: "Mode de Facturation Outillage / NRE",
+    modePatternA: "Modèle A : Facturé à part (Hors prix unitaire)",
+    modePatternB: "Modèle B : Amorti dans le prix unitaire",
+    lblAmortizeQty: "Quantité d'Amortissement (pcs pour amortir)",
+    hintAmortizeQty: "Ex. : Saisir 500 pour amortir sur 500 pcs même pour un devis de 10 pcs",
+    fxPanelTitle: "💱 Note Taux de Change de Référence (Optionnel)",
+    lblFxSymbol: "Devise Locale (ex. : €, ¥)",
+    lblFxRate: "Taux de Change (ex. : 160)",
+    phFxRate: "ex. : 160",
+    secResultTitle: "2. Résultats Instantanés et Exportation",
+    kpiQuoteUnit: "Prix Unitaire Recommandé",
+    kpiQuoteTotal: "Total Devis du Lot",
+    kpiTrueCost: "Coût de Revient Réel / pc",
+    kpiBreakeven: "Seuil de Rentabilité Outillage",
+    warnOverAmortize: "*La quantité commandée dépasse la quantité d'amortissement (attention au sur-amortissement).",
+    chartCostTitle: "📊 Répartition du Coût de Revient Unitaire",
+    noteScrapFormulaResult: "*La perte rebut est calculée par division de rendement : Coût ÷ (1 - r/100).",
+    lgMat: "1. Matière/Var.",
+    lgRun: "2. Cycle Auto",
+    lgSetup: "3. Réglage",
+    lgFixed: "4. Fixe Externe",
+    lgScrap: "5. Perte Rebut",
+    lgTooling: "6. Amort. Moule",
+    simBarTitle: "📈 Simulateur de Révision Tarifaire (Impact %)",
+    lblSimMatDelta: "Variation Matière (%)",
+    lblSimRateDelta: "Variation Taux (%)",
+    simDeltaNone: "Saisir % pour comparer l'impact sur le prix unitaire",
+    simDeltaPrefix: "Impact : ",
+    lblReverseTarget: "🔍 Mode Acheteur : Prix Unitaire Cible",
+    phTargetPrice: "Saisir prix cible",
+    btnApplyReverseQty: "Appliquer au Lot",
+    lblCopyFormat: "Format copie client :",
+    fmtBullet: "Liste",
+    fmtTable: "Tableau simple",
+    btnCopyClient: "📋 Copier Devis Client (Sans marge)",
+    btnCopyInternal: "🔒 Copier Fiche Coûts Interne",
+    btnSaveScenario: "💾 Enregistrer ce Scénario pour Comparer",
+    disclaimerResult: "*Les coûts, prix unitaires et seuils de rentabilité sont des estimations indicatives basées sur vos saisies et ne garantissent ni exactitude ni bénéfice réel. L'utilisateur assume l'entière responsabilité de ses devis et décisions.",
+    secTierTitle: "3. Grille Tarifaire par Quantité (Remises sur Volume)",
+    btnDownloadCsv: "⬇️ Télécharger CSV (Excel)",
+    lblCustomTiers: "Ajouter quantité perso. (Max 2) :",
+    phCustomQty1: "Qté 1",
+    phCustomQty2: "Qté 2",
+    thQty: "Quantité",
+    thUnitCost: "Coût Réel/pc",
+    thQuoteUnit: "Prix/pc",
+    thLotTotal: "Total Lot",
+    thSetupRatio: "Part Réglage",
+    secHistoryTitle: "4. Scénarios Enregistrés (LocalStorage)",
+    btnCompareTwo: "⚖️ Comparer 2 Plans",
+    btnClearHistory: "Tout Effacer",
+    seoH2_1: "Importance du Calcul des Coûts CNC et des Temps de Réglage",
+    seoP_1: "Dans les ateliers d'usinage de précision et de prototypage, la rapidité de chiffrage des petites séries à la production de masse détermine le taux de succès. Cet outil sépare les taux de réglage et de cycle automatique tout en intégrant les minimums de sous-traitance et rebuts.",
+    seoH2_2: "Simulation d'Amortissement d'Outillage et Révision de Prix",
+    seoP_2: "Comparez la facturation séparée de l'outillage (Modèle A) ou son amortissement au prix unitaire (Modèle B) en un clic et mesurez l'impact des hausses matières.",
+    seoH2_3: "Logique de Calcul et Rendement",
+    seoLi1: "Coût réel : somme matière, usinage, réglage et fixes divisée par (1 - rebut/100).",
+    seoLi2: "Prix recommandé : Coût réel ÷ (1 - marge cible/100).",
+    seoLi3: "Seuil et inversé : calculez les pièces d'amortissement et appliquez le lot minimum en un clic.",
+    seoH2_4: "Questions Fréquentes (FAQ)",
+    faqQ1: "Q1. Mes taux horaires ou données sont-ils envoyés vers un serveur externe ?",
+    faqA1: "Non. Tous les calculs et sauvegardes restent 100 % hors-ligne dans le LocalStorage de votre navigateur.",
+    faqQ2: "Q2. L'outil prend-il en charge plusieurs devises et taux de change ?",
+    faqA2: "Oui. Il inclut 8 langues avec détection AUTO, symboles monétaires et mémo de change hors-ligne.",
+    about_link: "À propos et Éditeur",
+    privacy_link: "Politique de Confidentialité",
+    linkTerms: "Conditions et Mentions Légales",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ Comparaison de 2 Scénarios",
+    btnCopyCompare: "📋 Copier la Comparaison",
+    modalTermsTitle: "Conditions d'Utilisation et Mentions Légales",
+    modalTermsP1: "1. Outil gratuit fonctionnant entièrement en local dans votre navigateur.",
+    modalTermsP2: "2. L'éditeur ne garantit pas l'exactitude des résultats et décline toute responsabilité en cas de litige ou préjudice.",
+    modalTermsP3: "3. Contact : kasimayu@orion.ocn.ne.jp",
+    btnClose: "Fermer",
+    txtPcs: "pcs",
+    txtHours: "h",
+    txtTotalTime: "Temps Total",
+    txtSetupRatioSub: "Part Réglage",
+    txtSeparateTooling: "+ Outillage Séparé",
+    txtIncludedTooling: "Outillage Amorti",
+    txtAmortizePerPc: "Dont NRE/pc",
+    txtNoTooling: "Aucun coût outillage (0)",
+    txtFxTotal: "Réf. Total Change",
+    txtFxProfit: "Réf. Marge Change",
+    txtBreakevenImpossible: "Impossible d'amortir l'outillage avec la marge actuelle",
+    txtReverseImpossible: "Le prix cible est inférieur au coût variable unitaire ; impossible à atteindre.",
+    txtReverseSuccess: "Lot minimum pour atteindre le prix cible : ",
+    txtReversePrompt: "Saisissez un prix cible pour calculer le lot minimum requis",
+    txtNoPresets: "Aucun taux enregistré",
+    txtNoHistory: "Aucun scénario enregistré",
+    txtLotDefault: "Devis Lot",
+    btnLoad: "Charger",
+    btnDelete: "Suppr.",
+    toastCopied: "Copié dans le presse-papiers",
+    toastSaved: "Scénario enregistré",
+    toastPresetSaved: "Taux enregistré",
+    toastPresetFull: "Maximum 5 taux autorisés",
+    toastShared: "Texte et lien copiés",
+    toastCsvDownloaded: "CSV téléchargé",
+    toastSelectTwo: "Veuillez sélectionner exactement 2 scénarios",
+    shareText: "Calculateur gratuit de devis CNC, réglage et ROI outillage v2 : ",
+    repClientHeader: "[ESTIMATION DE DEVIS]",
+    repInternalHeader: "[FICHE INTERNE DE COÛTS ET MARGE]",
+    repPart: "Pièce / Projet",
+    repQty: "Quantité",
+    repUnitPrice: "Prix Unitaire",
+    repLotTotal: "Sous-total Pièces",
+    repTooling: "Frais Outillage / NRE",
+    repGrandTotal: "Total Devis",
+    repTierTitle: "--- Tarifs Dégressifs par Quantité ---",
+    repTrueCost: "Coût Réel/pc",
+    repMargin: "Marge Cible",
+    repSetupCost: "Coût Total Réglage",
+    repBreakeven: "Seuil Rentabilité Outillage",
+    cmpItem: "Indicateur",
+    cmpPlanA: "Plan A",
+    cmpPlanB: "Plan B",
+    cmpDiff: "Écart (B-A)"
+  },
+  de: {
+    appTitle: "CNC-Zerspanung, Werkzeug- & Losgrößen-Kalkulator v2 | CNC Machining Cost Calculator",
+    headerH1: "CNC-Kalkulator für Stückpreis, Rüstkosten & Werkzeug-Amortisation v2",
+    headerSub: "Offline-Rechner für Zerspanungskosten, Rüstzeitkosten und Werkzeug-ROI",
+    btnShare: "Teilen",
+    secInputTitle: "1. Bearbeitungsdaten, Stundensätze & Werkzeugkosten",
+    btnReset: "Zurücksetzen",
+    lblPartName: "Bauteil / Projektname (Notiz)",
+    phPartName: "z. B. SUS304 Präzisionshalter",
+    lblCurrency: "Währung & Dezimalstellen",
+    optDec0: "0 Dez.",
+    optDec2: "2 Dez.",
+    optDec3: "3 Dez.",
+    lblLotQty: "Bestell-Losgröße (Stk.)",
+    lblUnitMatCost: "Material- & Fremdkosten / Stk.",
+    lblLotFixedOutsource: "Fixe Loskosten (Mindestmenge / Versand)",
+    hintLotFixed: "Mindestpauschale Eloxieren, Härten, Verpackung etc.",
+    lblCycleTime: "Netto-Bearbeitungszeit / Stk.",
+    unitMin: "Min.",
+    unitSec: "Sek.",
+    btnToggleCycleHelper: "+ Arbeitsschritte summieren",
+    cycleHelperTitle: "Zeiten-Summierhilfe (aktuelle Einheit Min./Sek.)",
+    btnApplyCycleSum: "Übernehmen",
+    lblProcRough: "Schruppen",
+    lblProcFinish: "Schlichten",
+    lblProcDrill: "Bohren",
+    lblProcInspect: "Prüfen",
+    lblSetupTime: "Rüst- & Programmierzeit (Min.)",
+    lblSetupRate: "Rüst-Stundensatz (Bediener + Stillstand/Std.)",
+    lblRunRate: "Automatik-Stundensatz (Maschinenlaufzeit/Std.)",
+    lblScrapRate: "Ausschuss- / Verlustquote (%)",
+    hintScrapFormula: "*Ausbeuteformel: Kosten ÷ (1 - r/100)",
+    presetTitle: "⚙️ Meine Maschinen-Stundensätze (Max. 5)",
+    phPresetName: "Maschine (z. B. 5-Achs)",
+    btnSavePreset: "Speichern",
+    lblToolingCost: "Werkzeug- / Vorrichtungs- / NRE-Kosten",
+    lblTargetMargin: "Ziel-Bruttomarge (%)",
+    lblBillingMode: "Abrechnungsart Werkzeug / NRE",
+    modePatternA: "Muster A: Separate Berechnung (Nicht im Stückpreis)",
+    modePatternB: "Muster B: Umlage auf den Stückpreis",
+    lblAmortizeQty: "Amortisationsmenge (Stk. zur Kostendeckung)",
+    hintAmortizeQty: "z. B. 500 eingeben, um Werkzeug auf 500 Stk. umzulegen (auch bei 10 Stk. Angebot)",
+    fxPanelTitle: "💱 Referenz-Wechselkurs Notiz (Optional)",
+    lblFxSymbol: "Hauswährung (z. B. €, $)",
+    lblFxRate: "Kurs (z. B. 1.08)",
+    phFxRate: "z. B. 1.08",
+    secResultTitle: "2. Sofort-Kalkulation & Angebotsausgabe",
+    kpiQuoteUnit: "Empfohlener Verkaufspreis / Stk.",
+    kpiQuoteTotal: "Los-Angebotssumme",
+    kpiTrueCost: "Reale Herstellkosten / Stk.",
+    kpiBreakeven: "Werkzeug Break-Even-Menge",
+    warnOverAmortize: "*Bestellmenge überschreitet Amortisationsmenge (Überdeckung beachten).",
+    chartCostTitle: "📊 Zusammensetzung der Herstellkosten / Stk.",
+    noteScrapFormulaResult: "*Ausschussverlust über Ausbeuteformel: Kosten ÷ (1 - r/100).",
+    lgMat: "1. Material/Var.",
+    lgRun: "2. Automatik",
+    lgSetup: "3. Rüstanteil",
+    lgFixed: "4. Fixe Fremdk.",
+    lgScrap: "5. Ausschuss",
+    lgTooling: "6. Werkzeuguml.",
+    simBarTitle: "📈 Preisanpassungs-Simulator (Einfluss %)",
+    lblSimMatDelta: "Materialänderung (%)",
+    lblSimRateDelta: "Stundensatzänderung (%)",
+    simDeltaNone: "Änderung in % eingeben, um die Stückpreisdifferenz zu prüfen",
+    simDeltaPrefix: "Auswirkung: ",
+    lblReverseTarget: "🔍 Einkäufer-Rückwärtsrechnung: Ziel-Stückpreis",
+    phTargetPrice: "Zielpreis eingeben",
+    btnApplyReverseQty: "Als Losgröße setzen",
+    lblCopyFormat: "Kunden-Kopierformat:",
+    fmtBullet: "Liste",
+    fmtTable: "Tabelle",
+    btnCopyClient: "📋 Kundenangebot kopieren (Ohne Marge)",
+    btnCopyInternal: "🔒 Interne Kalkulation kopieren",
+    btnSaveScenario: "💾 Szenario in Vergleichsliste speichern",
+    disclaimerResult: "*Alle berechneten Herstellkosten, Stückpreise und Break-Even-Mengen sind unverbindliche Richtwerte auf Basis Ihrer Eingaben ohne Gewähr für Richtigkeit oder Gewinn. Die Verantwortung für Angebote und Verträge liegt allein beim Nutzer.",
+    secTierTitle: "3. Staffelpreistabelle (Mengenrabatt-Übersicht)",
+    btnDownloadCsv: "⬇️ CSV herunterladen (Excel)",
+    lblCustomTiers: "Eigene Menge hinzufügen (Max. 2):",
+    phCustomQty1: "Menge 1",
+    phCustomQty2: "Menge 2",
+    thQty: "Bestellmenge",
+    thUnitCost: "Herstellk./Stk.",
+    thQuoteUnit: "Angebot/Stk.",
+    thLotTotal: "Los-Gesamt",
+    thSetupRatio: "Rüstanteil",
+    secHistoryTitle: "4. Gespeicherte Kalkulationsszenarien (LocalStorage)",
+    btnCompareTwo: "⚖️ 2 Pläne vergleichen",
+    btnClearHistory: "Alle löschen",
+    seoH2_1: "Bedeutung von CNC-Kostenkalkulation & Rüstzeitberechnung",
+    seoP_1: "In Zerspanungsbetrieben und Prototypenbau entscheidet die Angebotsgeschwindigkeit von Kleinserien bis zur Großserie über den Auftragserfolg. Dieses Tool trennt Rüst- und Automatik-Stundensätze und berücksichtigt Mindestpauschalen sowie Ausschuss.",
+    seoH2_2: "Werkzeug-Amortisation & Preisanpassungs-Rechnung",
+    seoP_2: "Vergleichen Sie per Klick die separate Werkzeugberechnung (Muster A) mit der Stückpreis-Umlage (Muster B) und prüfen Sie Material- oder Strompreiserhöhungen sofort.",
+    seoH2_3: "Berechnungslogik & Ausbeuteformel",
+    seoLi1: "Herstellkosten: Summe aus Material, Fertigung, Rüsten und Fixkosten ÷ (1 - Ausschuss/100).",
+    seoLi2: "Angebotspreis: Herstellkosten ÷ (1 - Zielmarge/100).",
+    seoLi3: "Break-Even & Rückwärtsrechnung: Mindestlosgröße mit einem Klick übernehmen.",
+    seoH2_4: "Häufig gestellte Fragen (FAQ)",
+    faqQ1: "Q1. Werden meine Stundensätze oder Daten an externe Server gesendet?",
+    faqA1: "Nein. Alle Berechnungen und Daten bleiben zu 100 % offline im LocalStorage Ihres Browsers.",
+    faqQ2: "Q2. Unterstützt der Rechner internationale Währungen und Wechselkurse?",
+    faqA2: "Ja. 8 Sprachen mit AUTO-Erkennung, freie Währungssymbole und Offline-Wechselkursnotiz.",
+    about_link: "Über uns & Betreiber",
+    privacy_link: "Datenschutzerklärung",
+    linkTerms: "Nutzungsbedingungen & Haftungsausschluss",
+    footerCopy: "© 2026 CNC Machining, Tooling & Batch Margin Calc v2. All rights reserved.",
+    modalCompareTitle: "⚖️ Vergleich von 2 Szenarien",
+    btnCopyCompare: "📋 Vergleich kopieren",
+    modalTermsTitle: "Nutzungsbedingungen & Haftungsausschluss",
+    modalTermsP1: "1. Kostenloses Tool, das vollständig lokal in Ihrem Browser ausgeführt wird.",
+    modalTermsP2: "2. Der Entwickler übernimmt keine Gewähr für die Richtigkeit der Ergebnisse und haftet nicht für Schäden aus der Nutzung.",
+    modalTermsP3: "3. Kontakt: kasimayu@orion.ocn.ne.jp",
+    btnClose: "Schließen",
+    txtPcs: "Stk.",
+    txtHours: "Std.",
+    txtTotalTime: "Gesamtzeit",
+    txtSetupRatioSub: "Rüstanteil",
+    txtSeparateTooling: "+ Werkzeug separat",
+    txtIncludedTooling: "Werkzeug umgelegt",
+    txtAmortizePerPc: "Inkl. NRE/Stk.",
+    txtNoTooling: "Keine Werkzeugkosten (0)",
+    txtFxTotal: "Ref. Summe Kurs",
+    txtFxProfit: "Ref. Marge Kurs",
+    txtBreakevenImpossible: "Werkzeugkosten bei aktueller Marge nicht amortisierbar",
+    txtReverseImpossible: "Zielpreis liegt unter den variablen Stückkosten; nicht erreichbar.",
+    txtReverseSuccess: "Mindestbestellmenge für Zielpreis: ",
+    txtReversePrompt: "Zielpreis eingeben, um Mindestlosgröße zu berechnen",
+    txtNoPresets: "Keine Sätze gespeichert",
+    txtNoHistory: "Noch keine Szenarien gespeichert",
+    txtLotDefault: "Los-Angebot",
+    btnLoad: "Laden",
+    btnDelete: "Löschen",
+    toastCopied: "In Zwischenablage kopiert",
+    toastSaved: "Szenario gespeichert",
+    toastPresetSaved: "Maschinensatz gespeichert",
+    toastPresetFull: "Maximal 5 Sätze möglich",
+    toastShared: "Link & Text kopiert",
+    toastCsvDownloaded: "CSV heruntergeladen",
+    toastSelectTwo: "Bitte genau 2 Szenarien zum Vergleich auswählen",
+    shareText: "Kostenloser CNC-Angebots-, Rüstkosten- & Werkzeug-ROI-Rechner v2: ",
+    repClientHeader: "[ANGEBOTSKALKULATION]",
+    repInternalHeader: "[INTERNE KOSTEN- & MARGENKALKULATION]",
+    repPart: "Bauteil / Projekt",
+    repQty: "Bestellmenge",
+    repUnitPrice: "Stückpreis",
+    repLotTotal: "Teile-Zwischensumme",
+    repTooling: "Werkzeug- / NRE-Kosten",
+    repGrandTotal: "Angebotssumme Gesamt",
+    repTierTitle: "--- Staffelpreise nach Menge ---",
+    repTrueCost: "Herstellkosten/Stk.",
+    repMargin: "Zielmarge",
+    repSetupCost: "Rüstkosten Gesamt",
+    repBreakeven: "Werkzeug Break-Even",
+    cmpItem: "Kennzahl",
+    cmpPlanA: "Plan A",
+    cmpPlanB: "Plan B",
+    cmpDiff: "Diff. (B-A)"
+  }
+};
+
+const STORAGE_KEYS = {
+  LANG: 'cnc_roi_lang_v1',
+  PRESETS: 'cnc_roi_presets_v1',
+  HISTORY: 'cnc_roi_history_v1',
+  DRAFT: 'cnc_roi_draft_v1'
+};
+
+let currentLang = 'ja';
+let timeUnit = 'min';
+let billingMode = 'separate';
+let clientCopyFormat = 'bullet';
+let lastCalcResult = null;
+let lastReverseMinQty = null;
+let lastCompareText = '';
+
+function getInitialLangParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('lang') || '').toLowerCase();
+    if (q && translations[q]) return q;
+  } catch (e) {}
+  return null;
+}
+
+function resolveLang(raw) {
+  if (!raw || raw === 'auto') {
+    const nav = (navigator.language || 'en').toLowerCase();
+    if (nav.startsWith('ja')) return 'ja';
+    if (nav.startsWith('zh')) return 'zh';
+    if (nav.startsWith('ko')) return 'ko';
+    if (nav.startsWith('es')) return 'es';
+    if (nav.startsWith('pt')) return 'pt';
+    if (nav.startsWith('fr')) return 'fr';
+    if (nav.startsWith('de')) return 'de';
+    return 'en';
+  }
+  return translations[raw] ? raw : 'en';
+}
+
+function t(key) {
+  const dict = translations[currentLang] || translations.en;
+  return dict[key] !== undefined ? dict[key] : (translations.en[key] || key);
+}
+
+function updateLanguage(selectedValue, skipSave) {
+  if (!skipSave) {
+    localStorage.setItem(STORAGE_KEYS.LANG, selectedValue);
+  }
+  currentLang = resolveLang(selectedValue);
+  document.documentElement.lang = currentLang;
+  document.documentElement.setAttribute('dir', 'ltr');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (el.tagName === 'TITLE') {
+      document.title = t(k);
+    } else {
+      el.textContent = t(k);
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    el.setAttribute('placeholder', t(k));
+  });
+
+  renderPresets();
+  renderHistory();
+  recalculate();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function formatMoney(val, symbol, decimals) {
+  if (!isFinite(val)) return '-';
+  const d = parseInt(decimals, 10) || 0;
+  const fixed = val.toLocaleString(undefined, {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d
+  });
+  return `${symbol}${fixed}`;
+}
+
+function getInputs() {
+  const partName = document.getElementById('partName').value.trim();
+  const currency = document.getElementById('currencyCustom').value.trim() || '¥';
+  const decimals = parseInt(document.getElementById('decimalDigits').value, 10) || 0;
+  const lotQty = Math.max(1, Math.floor(parseFloat(document.getElementById('lotQty').value) || 1));
+  const unitMatCost = Math.max(0, parseFloat(document.getElementById('unitMatCost').value) || 0);
+  const lotFixedOutsource = Math.max(0, parseFloat(document.getElementById('lotFixedOutsource').value) || 0);
+  const cycleRaw = Math.max(0, parseFloat(document.getElementById('cycleTime').value) || 0);
+  const cycleMin = timeUnit === 'sec' ? (cycleRaw / 60) : cycleRaw;
+  const setupTime = Math.max(0, parseFloat(document.getElementById('setupTime').value) || 0);
+  const setupRate = Math.max(0, parseFloat(document.getElementById('setupRate').value) || 0);
+  const runRate = Math.max(0, parseFloat(document.getElementById('runRate').value) || 0);
+  const scrapPct = Math.min(99, Math.max(0, parseFloat(document.getElementById('scrapRate').value) || 0));
+  const toolingCost = Math.max(0, parseFloat(document.getElementById('toolingCost').value) || 0);
+  const marginPct = Math.min(99, Math.max(0, parseFloat(document.getElementById('targetMargin').value) || 0));
+  const amortizeQty = Math.max(1, Math.floor(parseFloat(document.getElementById('amortizeQty').value) || lotQty));
+  const fxHomeSymbol = document.getElementById('fxHomeSymbol').value.trim();
+  const fxRate = parseFloat(document.getElementById('fxRate').value) || 0;
+
+  return {
+    partName, currency, decimals, lotQty, unitMatCost, lotFixedOutsource,
+    cycleRaw, cycleMin, setupTime, setupRate, runRate, scrapPct,
+    toolingCost, marginPct, billingMode, amortizeQty, fxHomeSymbol, fxRate
+  };
+}
+
+function calcForQuantity(inp, qty) {
+  const yieldFactor = 1 - (inp.scrapPct / 100);
+  const marginFactor = 1 - (inp.marginPct / 100);
+
+  const setupHours = inp.setupTime / 60;
+  const runHours = (inp.cycleMin * qty) / 60;
+  const totalHours = setupHours + runHours;
+
+  const setupCostTotal = setupHours * inp.setupRate;
+  const runCostTotal = runHours * inp.runRate;
+  const matCostTotal = inp.unitMatCost * qty;
+
+  const preScrapBatchCost = matCostTotal + inp.lotFixedOutsource + setupCostTotal + runCostTotal;
+  const rawBatchCost = preScrapBatchCost / yieldFactor;
+  const scrapLossBatch = rawBatchCost - preScrapBatchCost;
+
+  const trueUnitCostNoTooling = rawBatchCost / qty;
+  const matPerPc = inp.unitMatCost;
+  const runPerPc = runCostTotal / qty;
+  const setupPerPc = setupCostTotal / qty;
+  const fixedPerPc = inp.lotFixedOutsource / qty;
+  const scrapPerPc = scrapLossBatch / qty;
+
+  const amortizePerPc = (inp.billingMode === 'amortize' && inp.toolingCost > 0)
+    ? (inp.toolingCost / inp.amortizeQty)
+    : 0;
+
+  const trueUnitCost = trueUnitCostNoTooling + amortizePerPc;
+  const quoteUnitPrice = trueUnitCost / marginFactor;
+  const partsSubtotal = quoteUnitPrice * qty;
+  const separateTooling = (inp.billingMode === 'separate') ? inp.toolingCost : 0;
+  const grandTotal = partsSubtotal + separateTooling;
+  const setupRatio = rawBatchCost > 0 ? ((setupCostTotal / yieldFactor) / rawBatchCost) * 100 : 0;
+
+  const marginalVarCost = (inp.unitMatCost + ((inp.cycleMin / 60) * inp.runRate)) / yieldFactor;
+  const unitGrossProfit = quoteUnitPrice - marginalVarCost;
+  const lotGrossProfit = (quoteUnitPrice - trueUnitCost) * qty;
+  const fixedToRecover = inp.toolingCost + ((setupCostTotal + inp.lotFixedOutsource) / yieldFactor);
+  const breakevenQty = (inp.toolingCost > 0 && unitGrossProfit > 0)
+    ? Math.ceil(fixedToRecover / unitGrossProfit)
+    : null;
+
+  return {
+    qty, totalHours, setupCostTotal,
+    matPerPc, runPerPc, setupPerPc, fixedPerPc, scrapPerPc,
+    trueUnitCostNoTooling, amortizePerPc, trueUnitCost,
+    quoteUnitPrice, partsSubtotal, separateTooling, grandTotal,
+    setupRatio, marginalVarCost, unitGrossProfit, lotGrossProfit,
+    fixedToRecover, breakevenQty
+  };
+}
+
+function getTierList(inp) {
+  const tiers = [1, 5, 10, 50, 100, 500, 1000];
+  if (!tiers.includes(inp.lotQty)) tiers.push(inp.lotQty);
+  const c1 = Math.floor(parseFloat(document.getElementById('customTier1').value) || 0);
+  const c2 = Math.floor(parseFloat(document.getElementById('customTier2').value) || 0);
+  if (c1 >= 1 && !tiers.includes(c1)) tiers.push(c1);
+  if (c2 >= 1 && !tiers.includes(c2)) tiers.push(c2);
+  tiers.sort((a, b) => a - b);
+  return tiers;
+}
+
+function renderCostChart(inp, res) {
+  const total = res.trueUnitCost > 0 ? res.trueUnitCost : 1;
+  const parts = [
+    { id: 'segMat', color: '#3b82f6', label: t('lgMat'), val: res.matPerPc },
+    { id: 'segRun', color: '#10b981', label: t('lgRun'), val: res.runPerPc },
+    { id: 'segSetup', color: '#f59e0b', label: t('lgSetup'), val: res.setupPerPc },
+    { id: 'segFixed', color: '#8b5cf6', label: t('lgFixed'), val: res.fixedPerPc },
+    { id: 'segScrap', color: '#ef4444', label: t('lgScrap'), val: res.scrapPerPc },
+    { id: 'segTooling', color: '#0f172a', label: t('lgTooling'), val: res.amortizePerPc }
+  ];
+  parts.forEach(p => {
+    const pct = res.trueUnitCost > 0 ? Math.max(0, (p.val / total) * 100) : 0;
+    const el = document.getElementById(p.id);
+    if (el) el.style.width = `${pct.toFixed(2)}%`;
+  });
+  const legendEl = document.getElementById('costLegend');
+  legendEl.innerHTML = parts.map(p => {
+    const pct = res.trueUnitCost > 0 ? ((p.val / total) * 100).toFixed(1) : '0.0';
+    return `<div class="legend-item">
+      <span class="legend-label-wrap"><span class="legend-dot" style="background:${p.color};"></span><span>${p.label}</span></span>
+      <span class="legend-val">${formatMoney(p.val, inp.currency, inp.decimals)} (${pct}%)</span>
+    </div>`;
+  }).join('');
+}
+
+function recalculate() {
+  const inp = getInputs();
+  saveDraft(inp);
+  const res = calcForQuantity(inp, inp.lotQty);
+  lastCalcResult = { inp, res };
+
+  document.getElementById('resQuoteUnit').textContent = formatMoney(res.quoteUnitPrice, inp.currency, inp.decimals);
+  document.getElementById('resQuoteUnitSub').textContent = inp.billingMode === 'amortize'
+    ? `${t('txtAmortizePerPc')}: ${formatMoney(res.amortizePerPc, inp.currency, inp.decimals)}`
+    : t('txtSeparateTooling');
+
+  document.getElementById('resQuoteTotal').textContent = formatMoney(res.grandTotal, inp.currency, inp.decimals);
+  document.getElementById('resToolingNote').textContent = inp.billingMode === 'separate'
+    ? `${t('txtSeparateTooling')}: ${formatMoney(inp.toolingCost, inp.currency, inp.decimals)}`
+    : `${t('txtIncludedTooling')} (${inp.amortizeQty} ${t('txtPcs')})`;
+
+  document.getElementById('resTrueCost').textContent = formatMoney(res.trueUnitCost, inp.currency, inp.decimals);
+  document.getElementById('resSetupShare').textContent = `${t('txtSetupRatioSub')}: ${res.setupRatio.toFixed(1)}%`;
+
+  // 参考為替レート換算メモ
+  const fxTotalEl = document.getElementById('resFxTotal');
+  const fxProfitEl = document.getElementById('resFxProfit');
+  if (inp.fxRate > 0) {
+    const sym = inp.fxHomeSymbol || '¥';
+    const fxDec = (sym === '¥' || sym === '₩') ? 0 : 2;
+    fxTotalEl.textContent = `${t('txtFxTotal')}: ${formatMoney(res.grandTotal * inp.fxRate, sym, fxDec)}`;
+    fxProfitEl.textContent = `${t('txtFxProfit')}: ${formatMoney(res.lotGrossProfit * inp.fxRate, sym, fxDec)}`;
+    fxTotalEl.classList.remove('hidden');
+    fxProfitEl.classList.remove('hidden');
+  } else {
+    fxTotalEl.classList.add('hidden');
+    fxProfitEl.classList.add('hidden');
+  }
+
+  // 償却予定数量 < 注文ロット数量 警告バッジ
+  const overBadge = document.getElementById('overAmortizeBadge');
+  if (inp.billingMode === 'amortize' && inp.toolingCost > 0 && inp.lotQty > inp.amortizeQty) {
+    overBadge.classList.remove('hidden');
+  } else {
+    overBadge.classList.add('hidden');
+  }
+
+  const beAlert = document.getElementById('breakevenAlert');
+  if (inp.toolingCost <= 0) {
+    document.getElementById('resBreakeven').textContent = `0 ${t('txtPcs')}`;
+    document.getElementById('resTotalHours').textContent = `${t('txtNoTooling')} | ${t('txtTotalTime')}: ${res.totalHours.toFixed(2)} ${t('txtHours')}`;
+    beAlert.classList.add('hidden');
+  } else if (res.breakevenQty === null) {
+    document.getElementById('resBreakeven').textContent = '-';
+    document.getElementById('resTotalHours').textContent = `${t('txtTotalTime')}: ${res.totalHours.toFixed(2)} ${t('txtHours')}`;
+    beAlert.textContent = t('txtBreakevenImpossible');
+    beAlert.classList.remove('hidden');
+  } else {
+    document.getElementById('resBreakeven').textContent = `${res.breakevenQty.toLocaleString()} ${t('txtPcs')}`;
+    document.getElementById('resTotalHours').textContent = `${t('txtTotalTime')}: ${res.totalHours.toFixed(2)} ${t('txtHours')}`;
+    beAlert.classList.add('hidden');
+  }
+
+  renderCostChart(inp, res);
+
+  // 価格改定試算バー
+  const matDelta = parseFloat(document.getElementById('simMatDelta').value) || 0;
+  const rateDelta = parseFloat(document.getElementById('simRateDelta').value) || 0;
+  const simOut = document.getElementById('simDeltaResult');
+  if (matDelta === 0 && rateDelta === 0) {
+    simOut.textContent = t('simDeltaNone');
+  } else {
+    const simInp = {
+      ...inp,
+      unitMatCost: inp.unitMatCost * (1 + matDelta / 100),
+      setupRate: inp.setupRate * (1 + rateDelta / 100),
+      runRate: inp.runRate * (1 + rateDelta / 100)
+    };
+    const simRes = calcForQuantity(simInp, inp.lotQty);
+    const diff = simRes.quoteUnitPrice - res.quoteUnitPrice;
+    const pct = res.quoteUnitPrice > 0 ? (diff / res.quoteUnitPrice) * 100 : 0;
+    const sign = diff >= 0 ? '+' : '';
+    simOut.textContent = `${t('simDeltaPrefix')}${formatMoney(res.quoteUnitPrice, inp.currency, inp.decimals)} → ${formatMoney(simRes.quoteUnitPrice, inp.currency, inp.decimals)} (${sign}${formatMoney(diff, inp.currency, inp.decimals)} / ${sign}${pct.toFixed(1)}%)`;
+  }
+
+  // 購買向け逆算
+  const targetPriceRaw = parseFloat(document.getElementById('targetUnitPrice').value);
+  const revText = document.getElementById('reverseResultText');
+  const revAlert = document.getElementById('reverseAlertText');
+  const applyRevBtn = document.getElementById('applyReverseQtyBtn');
+  if (!isNaN(targetPriceRaw) && targetPriceRaw > 0) {
+    const yieldFactor = 1 - (inp.scrapPct / 100);
+    const marginFactor = 1 - (inp.marginPct / 100);
+    const setupCostTotal = (inp.setupTime / 60) * inp.setupRate;
+    const lotFixedAll = (setupCostTotal + inp.lotFixedOutsource) / yieldFactor;
+    const amortizeAddon = (inp.billingMode === 'amortize') ? (inp.toolingCost / inp.amortizeQty) : 0;
+    const maxAllowedUnitCost = (targetPriceRaw * marginFactor) - amortizeAddon;
+    const denominator = maxAllowedUnitCost - res.marginalVarCost;
+
+    if (denominator <= 0) {
+      revText.textContent = '';
+      revAlert.textContent = t('txtReverseImpossible');
+      revAlert.classList.remove('hidden');
+      applyRevBtn.classList.add('hidden');
+      lastReverseMinQty = null;
+    } else {
+      const minQty = lotFixedAll <= 0 ? 1 : Math.max(1, Math.ceil(lotFixedAll / denominator));
+      lastReverseMinQty = minQty;
+      revAlert.classList.add('hidden');
+      revText.textContent = `${t('txtReverseSuccess')} ${minQty.toLocaleString()} ${t('txtPcs')}`;
+      applyRevBtn.classList.remove('hidden');
+    }
+  } else {
+    revAlert.classList.add('hidden');
+    applyRevBtn.classList.add('hidden');
+    lastReverseMinQty = null;
+    revText.textContent = t('txtReversePrompt');
+  }
+
+  // 階段見積表
+  const tiers = getTierList(inp);
+  const tbody = document.getElementById('tierTableBody');
+  tbody.innerHTML = tiers.map(q => {
+    const r = calcForQuantity(inp, q);
+    const isCurrent = q === inp.lotQty;
+    return `<tr class="${isCurrent ? 'active-row' : ''}">
+      <td>${q.toLocaleString()} ${t('txtPcs')}</td>
+      <td>${formatMoney(r.trueUnitCost, inp.currency, inp.decimals)}</td>
+      <td>${formatMoney(r.quoteUnitPrice, inp.currency, inp.decimals)}</td>
+      <td>${formatMoney(r.grandTotal, inp.currency, inp.decimals)}</td>
+      <td>${r.setupRatio.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function downloadTierCsv() {
+  if (!lastCalcResult) recalculate();
+  const { inp } = lastCalcResult;
+  const tiers = getTierList(inp);
+  const rows = [
+    [t('thQty'), t('thUnitCost'), t('thQuoteUnit'), t('thLotTotal'), t('thSetupRatio')]
+  ];
+  tiers.forEach(q => {
+    const r = calcForQuantity(inp, q);
+    rows.push([
+      q,
+      r.trueUnitCost.toFixed(inp.decimals),
+      r.quoteUnitPrice.toFixed(inp.decimals),
+      r.grandTotal.toFixed(inp.decimals),
+      `${r.setupRatio.toFixed(1)}%`
+    ]);
+  });
+  const csvContent = '\uFEFF' + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cnc_quote_tiers_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(t('toastCsvDownloaded'));
+}
+
+function saveDraft(inp) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify({ ...inp, timeUnit }));
+  } catch (e) {}
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.partName !== undefined) document.getElementById('partName').value = d.partName;
+    if (d.currency) {
+      document.getElementById('currencyCustom').value = d.currency;
+      const sel = document.getElementById('currencyPreset');
+      const optExists = Array.from(sel.options).some(o => o.value === d.currency);
+      sel.value = optExists ? d.currency : 'CUSTOM';
+    }
+    if (d.decimals !== undefined) document.getElementById('decimalDigits').value = String(d.decimals);
+    if (d.lotQty) document.getElementById('lotQty').value = d.lotQty;
+    if (d.unitMatCost !== undefined) document.getElementById('unitMatCost').value = d.unitMatCost;
+    if (d.lotFixedOutsource !== undefined) document.getElementById('lotFixedOutsource').value = d.lotFixedOutsource;
+    if (d.cycleRaw !== undefined) document.getElementById('cycleTime').value = d.cycleRaw;
+    if (d.setupTime !== undefined) document.getElementById('setupTime').value = d.setupTime;
+    if (d.setupRate !== undefined) document.getElementById('setupRate').value = d.setupRate;
+    if (d.runRate !== undefined) document.getElementById('runRate').value = d.runRate;
+    if (d.scrapPct !== undefined) document.getElementById('scrapRate').value = d.scrapPct;
+    if (d.toolingCost !== undefined) document.getElementById('toolingCost').value = d.toolingCost;
+    if (d.marginPct !== undefined) document.getElementById('targetMargin').value = d.marginPct;
+    if (d.amortizeQty) document.getElementById('amortizeQty').value = d.amortizeQty;
+    if (d.fxHomeSymbol !== undefined) document.getElementById('fxHomeSymbol').value = d.fxHomeSymbol;
+    if (d.fxRate) document.getElementById('fxRate').value = d.fxRate;
+    if (d.timeUnit) setTimeUnit(d.timeUnit, true);
+    if (d.billingMode) setBillingMode(d.billingMode, true);
+  } catch (e) {}
+}
+
+function setTimeUnit(unit, skipCalc) {
+  timeUnit = unit;
+  document.getElementById('unitMinBtn').classList.toggle('active', unit === 'min');
+  document.getElementById('unitSecBtn').classList.toggle('active', unit === 'sec');
+  if (!skipCalc) recalculate();
+}
+
+function setBillingMode(mode, skipCalc) {
+  billingMode = mode;
+  document.getElementById('modeSeparateBtn').classList.toggle('active', mode === 'separate');
+  document.getElementById('modeAmortizeBtn').classList.toggle('active', mode === 'amortize');
+  const field = document.getElementById('amortizeQtyField');
+  if (mode === 'amortize') field.classList.remove('hidden');
+  else field.classList.add('hidden');
+  if (!skipCalc) recalculate();
+}
+
+// v1後方互換維持：単一チャージのみの場合も段取りチャージに同額補完して読み込む
+function normalizePreset(p) {
+  const runR = p.runRate !== undefined ? p.runRate : (p.rate !== undefined ? p.rate : 4500);
+  const setupR = p.setupRate !== undefined ? p.setupRate : runR;
+  return { name: p.name || 'Machine', setupRate: setupR, runRate: runR };
+}
+
+function getPresets() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRESETS) || '[]');
+    return Array.isArray(arr) ? arr.map(normalizePreset) : [];
+  } catch (e) { return []; }
+}
+
+function renderPresets() {
+  const list = getPresets();
+  const container = document.getElementById('presetList');
+  if (!list.length) {
+    container.innerHTML = `<span style="font-size:0.78rem; color:#64748b;">${t('txtNoPresets')}</span>`;
+    return;
+  }
+  container.innerHTML = list.map((p, idx) => `
+    <div class="preset-chip" data-idx="${idx}">
+      <span>${escapeHtml(p.name)} (${p.setupRate}/${p.runRate})</span>
+      <span class="preset-del" data-del="${idx}" title="${t('btnDelete')}">×</span>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      const delIdx = e.target.getAttribute('data-del');
+      if (delIdx !== null) {
+        const arr = getPresets();
+        arr.splice(parseInt(delIdx, 10), 1);
+        localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(arr));
+        renderPresets();
+        return;
+      }
+      const idx = parseInt(chip.getAttribute('data-idx'), 10);
+      const item = getPresets()[idx];
+      if (item) {
+        document.getElementById('setupRate').value = item.setupRate;
+        document.getElementById('runRate').value = item.runRate;
+        recalculate();
+      }
+    });
+  });
+}
+
+function savePreset() {
+  const name = document.getElementById('presetNameInput').value.trim();
+  if (!name) return;
+  const list = getPresets();
+  if (list.length >= 5) {
+    showToast(t('toastPresetFull'));
+    return;
+  }
+  const inp = getInputs();
+  list.push({ name, setupRate: inp.setupRate, runRate: inp.runRate });
+  localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(list));
+  document.getElementById('presetNameInput').value = '';
+  renderPresets();
+  showToast(t('toastPresetSaved'));
+}
+
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+  } catch (e) { return []; }
+}
+
+function saveScenario() {
+  const inp = getInputs();
+  const res = calcForQuantity(inp, inp.lotQty);
+  const list = getHistory();
+  list.unshift({
+    id: Date.now(),
+    data: { ...inp, timeUnit },
+    summary: {
+      unitPrice: formatMoney(res.quoteUnitPrice, inp.currency, inp.decimals),
+      grandTotal: formatMoney(res.grandTotal, inp.currency, inp.decimals),
+      trueCost: formatMoney(res.trueUnitCost, inp.currency, inp.decimals)
+    }
+  });
+  if (list.length > 30) list.pop();
+  localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+  renderHistory();
+  showToast(t('toastSaved'));
+}
+
+function renderHistory() {
+  const list = getHistory();
+  const container = document.getElementById('historyList');
+  if (!list.length) {
+    container.innerHTML = `<div style="font-size:0.84rem; color:#64748b; padding:8px 0;">${t('txtNoHistory')}</div>`;
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const title = item.data.partName || `${t('txtLotDefault')} (${item.data.lotQty.toLocaleString()} ${t('txtPcs')})`;
+    return `<div class="history-item">
+      <div class="history-left">
+        <input type="checkbox" class="compare-chk" data-cidx="${idx}" aria-label="Select to compare">
+        <div class="history-info">
+          <div class="history-title">${escapeHtml(title)} — ${item.data.lotQty.toLocaleString()} ${t('txtPcs')}</div>
+          <div class="history-meta">${t('kpiQuoteUnit')}: <strong>${item.summary.unitPrice}</strong> | ${t('kpiQuoteTotal')}: <strong>${item.summary.grandTotal}</strong> (${t('kpiTrueCost')}: ${item.summary.trueCost})</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" data-load="${idx}">${t('btnLoad')}</button>
+        <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-hdel="${idx}">${t('btnDelete')}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('[data-load]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = getHistory()[parseInt(btn.getAttribute('data-load'), 10)];
+      if (!item) return;
+      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(item.data));
+      loadDraft();
+      recalculate();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  container.querySelectorAll('[data-hdel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const arr = getHistory();
+      arr.splice(parseInt(btn.getAttribute('data-hdel'), 10), 1);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(arr));
+      renderHistory();
+    });
+  });
+}
+
+function openCompareModal() {
+  const checked = Array.from(document.querySelectorAll('.compare-chk:checked')).map(el => parseInt(el.getAttribute('data-cidx'), 10));
+  if (checked.length !== 2) {
+    showToast(t('toastSelectTwo'));
+    return;
+  }
+  const hist = getHistory();
+  const aItem = hist[checked[0]];
+  const bItem = hist[checked[1]];
+  if (!aItem || !bItem) return;
+
+  const aRes = calcForQuantity(aItem.data, aItem.data.lotQty);
+  const bRes = calcForQuantity(bItem.data, bItem.data.lotQty);
+  const sym = bItem.data.currency || '¥';
+  const dec = bItem.data.decimals !== undefined ? bItem.data.decimals : 0;
+  const aName = aItem.data.partName || `${t('cmpPlanA')} (${aItem.data.lotQty})`;
+  const bName = bItem.data.partName || `${t('cmpPlanB')} (${bItem.data.lotQty})`;
+
+  const fmtDiff = (diff, isMoney, suffix = '') => {
+    const sign = diff > 0 ? '+' : '';
+    return isMoney ? `${sign}${formatMoney(diff, sym, dec)}` : `${sign}${diff.toFixed(1)}${suffix}`;
+  };
+
+  const rows = [
+    [t('repQty'), `${aItem.data.lotQty.toLocaleString()} ${t('txtPcs')}`, `${bItem.data.lotQty.toLocaleString()} ${t('txtPcs')}`, `${bItem.data.lotQty - aItem.data.lotQty >= 0 ? '+' : ''}${(bItem.data.lotQty - aItem.data.lotQty).toLocaleString()} ${t('txtPcs')}`],
+    [t('repUnitPrice'), formatMoney(aRes.quoteUnitPrice, aItem.data.currency, aItem.data.decimals), formatMoney(bRes.quoteUnitPrice, sym, dec), fmtDiff(bRes.quoteUnitPrice - aRes.quoteUnitPrice, true)],
+    [t('repGrandTotal'), formatMoney(aRes.grandTotal, aItem.data.currency, aItem.data.decimals), formatMoney(bRes.grandTotal, sym, dec), fmtDiff(bRes.grandTotal - aRes.grandTotal, true)],
+    [t('repTrueCost'), formatMoney(aRes.trueUnitCost, aItem.data.currency, aItem.data.decimals), formatMoney(bRes.trueUnitCost, sym, dec), fmtDiff(bRes.trueUnitCost - aRes.trueUnitCost, true)],
+    [t('thSetupRatio'), `${aRes.setupRatio.toFixed(1)}%`, `${bRes.setupRatio.toFixed(1)}%`, fmtDiff(bRes.setupRatio - aRes.setupRatio, false, '%')],
+    [t('repBreakeven'), aRes.breakevenQty !== null ? `${aRes.breakevenQty.toLocaleString()} ${t('txtPcs')}` : '-', bRes.breakevenQty !== null ? `${bRes.breakevenQty.toLocaleString()} ${t('txtPcs')}` : '-', (aRes.breakevenQty !== null && bRes.breakevenQty !== null) ? `${bRes.breakevenQty - aRes.breakevenQty >= 0 ? '+' : ''}${(bRes.breakevenQty - aRes.breakevenQty).toLocaleString()} ${t('txtPcs')}` : '-']
+  ];
+
+  const html = `<div style="margin-bottom:8px; font-size:0.82rem;"><strong>${t('cmpPlanA')}:</strong> ${escapeHtml(aName)} / <strong>${t('cmpPlanB')}:</strong> ${escapeHtml(bName)}</div>
+    <div class="table-wrap"><table><thead><tr><th>${t('cmpItem')}</th><th>${t('cmpPlanA')}</th><th>${t('cmpPlanB')}</th><th>${t('cmpDiff')}</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><strong>${r[3]}</strong></td></tr>`).join('')}</tbody></table></div>`;
+
+  document.getElementById('compareModalBody').innerHTML = html;
+  lastCompareText = `[${t('modalCompareTitle')}]\n${t('cmpPlanA')}: ${aName} / ${t('cmpPlanB')}: ${bName}\n` + rows.map(r => `${r[0]}: ${r[1]} | ${r[2]} | ${t('cmpDiff')}: ${r[3]}`).join('\n');
+  document.getElementById('compareModal').classList.add('open');
+}
+
+function copyReport(type) {
+  if (!lastCalcResult) recalculate();
+  const { inp, res } = lastCalcResult;
+  const partLabel = inp.partName || '-';
+  const lines = [];
+
+  if (type === 'client') {
+    lines.push(t('repClientHeader'));
+    lines.push(`${t('repPart')}: ${partLabel}`);
+    lines.push(`${t('repQty')}: ${inp.lotQty.toLocaleString()} ${t('txtPcs')}`);
+    lines.push(`${t('repUnitPrice')}: ${formatMoney(res.quoteUnitPrice, inp.currency, inp.decimals)}`);
+    lines.push(`${t('repLotTotal')}: ${formatMoney(res.partsSubtotal, inp.currency, inp.decimals)}`);
+    if (inp.billingMode === 'separate' && inp.toolingCost > 0) {
+      lines.push(`${t('repTooling')}: ${formatMoney(inp.toolingCost, inp.currency, inp.decimals)}`);
+    }
+    lines.push(`${t('repGrandTotal')}: ${formatMoney(res.grandTotal, inp.currency, inp.decimals)}`);
+    lines.push('');
+    lines.push(t('repTierTitle'));
+    const tiers = getTierList(inp);
+    if (clientCopyFormat === 'table') {
+      lines.push(`${t('thQty')} | ${t('repUnitPrice')} | ${t('repGrandTotal')} | ${t('repTooling')}`);
+      lines.push('----------------------------------------');
+      tiers.forEach(q => {
+        const r = calcForQuantity(inp, q);
+        const toolStr = (inp.billingMode === 'separate' && inp.toolingCost > 0) ? formatMoney(inp.toolingCost, inp.currency, inp.decimals) : '-';
+        lines.push(`${q} ${t('txtPcs')} | ${formatMoney(r.quoteUnitPrice, inp.currency, inp.decimals)} | ${formatMoney(r.grandTotal, inp.currency, inp.decimals)} | ${toolStr}`);
+      });
+    } else {
+      tiers.forEach(q => {
+        const r = calcForQuantity(inp, q);
+        lines.push(`- ${q} ${t('txtPcs')}: ${formatMoney(r.quoteUnitPrice, inp.currency, inp.decimals)} / ${t('txtPcs')} (${formatMoney(r.grandTotal, inp.currency, inp.decimals)})`);
+      });
+    }
+  } else {
+    lines.push(t('repInternalHeader'));
+    lines.push(`${t('repPart')}: ${partLabel}`);
+    lines.push(`${t('repQty')}: ${inp.lotQty.toLocaleString()} ${t('txtPcs')}`);
+    lines.push(`${t('repTrueCost')}: ${formatMoney(res.trueUnitCost, inp.currency, inp.decimals)}`);
+    lines.push(`${t('repUnitPrice')}: ${formatMoney(res.quoteUnitPrice, inp.currency, inp.decimals)} (${t('repMargin')}: ${inp.marginPct}%)`);
+    lines.push(`${t('repSetupCost')}: ${formatMoney(res.setupCostTotal, inp.currency, inp.decimals)} (${res.setupRatio.toFixed(1)}%)`);
+    lines.push(`${t('repTooling')}: ${formatMoney(inp.toolingCost, inp.currency, inp.decimals)}`);
+    if (inp.toolingCost > 0) {
+      const beLabel = res.breakevenQty !== null ? `${res.breakevenQty.toLocaleString()} ${t('txtPcs')}` : '-';
+      lines.push(`${t('repBreakeven')}: ${beLabel}`);
+    }
+    lines.push(`${t('repGrandTotal')}: ${formatMoney(res.grandTotal, inp.currency, inp.decimals)}`);
+  }
+
+  copyTextFallback(lines.join('\n'), () => showToast(t('toastCopied')));
+}
+
+function copyTextFallback(text, onDone) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onDone).catch(() => {
+      fallbackTextareaCopy(text);
+      onDone();
+    });
+  } else {
+    fallbackTextareaCopy(text);
+    onDone();
+  }
+}
+
+function fallbackTextareaCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function shareApp() {
+  const url = window.location.href;
+  const text = `${t('shareText')}\n${url}`;
+  if (navigator.share) {
+    navigator.share({ title: document.title, text: t('shareText'), url }).catch(() => {});
+  } else {
+    copyTextFallback(text, () => showToast(t('toastShared')));
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const paramLang = getInitialLangParam();
+  const savedLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'auto';
+  const initLang = paramLang || savedLang;
+  const langSelect = document.getElementById('langSelect');
+  langSelect.value = initLang;
+  langSelect.addEventListener('change', (e) => updateLanguage(e.target.value, false));
+
+  document.getElementById('currencyPreset').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val !== 'CUSTOM') {
+      document.getElementById('currencyCustom').value = val;
+      if (val === '¥' || val === '₩') {
+        document.getElementById('decimalDigits').value = '0';
+      } else {
+        document.getElementById('decimalDigits').value = '2';
+      }
+    }
+    recalculate();
+  });
+
+  document.getElementById('currencyCustom').addEventListener('input', (e) => {
+    const v = e.target.value.trim();
+    if (v === '¥' || v === '₩') {
+      document.getElementById('decimalDigits').value = '0';
+    } else if (v === '$' || v === '€' || v === '£' || v === 'R$') {
+      document.getElementById('decimalDigits').value = '2';
+    }
+    recalculate();
+  });
+
+  let amortizeManual = false;
+  document.getElementById('amortizeQty').addEventListener('input', () => {
+    amortizeManual = true;
+    recalculate();
+  });
+  document.getElementById('lotQty').addEventListener('input', (e) => {
+    if (!amortizeManual) {
+      document.getElementById('amortizeQty').value = e.target.value || '1';
+    }
+    recalculate();
+  });
+
+  document.querySelectorAll('input, select').forEach(el => {
+    if (el.id !== 'langSelect' && el.id !== 'presetNameInput' && !el.classList.contains('compare-chk')) {
+      el.addEventListener('input', recalculate);
+      el.addEventListener('change', recalculate);
+    }
+  });
+
+  document.getElementById('unitMinBtn').addEventListener('click', () => setTimeUnit('min'));
+  document.getElementById('unitSecBtn').addEventListener('click', () => setTimeUnit('sec'));
+  document.getElementById('modeSeparateBtn').addEventListener('click', () => setBillingMode('separate'));
+  document.getElementById('modeAmortizeBtn').addEventListener('click', () => setBillingMode('amortize'));
+
+  document.getElementById('toggleCycleHelperBtn').addEventListener('click', () => {
+    document.getElementById('cycleHelperPanel').classList.toggle('hidden');
+  });
+  document.getElementById('applyCycleSumBtn').addEventListener('click', () => {
+    const s = (parseFloat(document.getElementById('procRough').value) || 0)
+            + (parseFloat(document.getElementById('procFinish').value) || 0)
+            + (parseFloat(document.getElementById('procDrill').value) || 0)
+            + (parseFloat(document.getElementById('procInspect').value) || 0);
+    if (s > 0) {
+      document.getElementById('cycleTime').value = String(Number(s.toFixed(4)));
+      recalculate();
+    }
+  });
+
+  document.getElementById('applyReverseQtyBtn').addEventListener('click', () => {
+    if (lastReverseMinQty && lastReverseMinQty >= 1) {
+      document.getElementById('lotQty').value = String(lastReverseMinQty);
+      recalculate();
+    }
+  });
+
+  document.getElementById('fmtBulletBtn').addEventListener('click', () => {
+    clientCopyFormat = 'bullet';
+    document.getElementById('fmtBulletBtn').classList.add('active');
+    document.getElementById('fmtTableBtn').classList.remove('active');
+  });
+  document.getElementById('fmtTableBtn').addEventListener('click', () => {
+    clientCopyFormat = 'table';
+    document.getElementById('fmtTableBtn').classList.add('active');
+    document.getElementById('fmtBulletBtn').classList.remove('active');
+  });
+
+  document.getElementById('savePresetBtn').addEventListener('click', savePreset);
+  document.getElementById('saveScenarioBtn').addEventListener('click', saveScenario);
+  document.getElementById('copyClientBtn').addEventListener('click', () => copyReport('client'));
+  document.getElementById('copyInternalBtn').addEventListener('click', () => copyReport('internal'));
+  document.getElementById('downloadCsvBtn').addEventListener('click', downloadTierCsv);
+  document.getElementById('compareSelectedBtn').addEventListener('click', openCompareModal);
+
+  document.getElementById('shareBtnTop').addEventListener('click', shareApp);
+  document.getElementById('shareBtnFooter').addEventListener('click', shareApp);
+
+  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEYS.HISTORY);
+    renderHistory();
+  });
+
+  document.getElementById('resetInputsBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEYS.DRAFT);
+    amortizeManual = false;
+    document.getElementById('partName').value = '';
+    document.getElementById('lotQty').value = '50';
+    document.getElementById('unitMatCost').value = '450';
+    document.getElementById('lotFixedOutsource').value = '5000';
+    document.getElementById('cycleTime').value = '4.5';
+    document.getElementById('setupTime').value = '45';
+    document.getElementById('setupRate').value = '8000';
+    document.getElementById('runRate').value = '4500';
+    document.getElementById('scrapRate').value = '3';
+    document.getElementById('toolingCost').value = '120000';
+    document.getElementById('targetMargin').value = '30';
+    document.getElementById('amortizeQty').value = '50';
+    document.getElementById('targetUnitPrice').value = '';
+    document.getElementById('simMatDelta').value = '0';
+    document.getElementById('simRateDelta').value = '0';
+    document.getElementById('fxHomeSymbol').value = '';
+    document.getElementById('fxRate').value = '';
+    document.getElementById('customTier1').value = '';
+    document.getElementById('customTier2').value = '';
+    setTimeUnit('min', true);
+    setBillingMode('separate', true);
+    recalculate();
+  });
+
+  const compareModal = document.getElementById('compareModal');
+  document.getElementById('closeCompareBtn').addEventListener('click', () => compareModal.classList.remove('open'));
+  document.getElementById('copyCompareBtn').addEventListener('click', () => {
+    if (lastCompareText) copyTextFallback(lastCompareText, () => showToast(t('toastCopied')));
+  });
+
+  const termsModal = document.getElementById('termsModal');
+  document.getElementById('openTermsBtn').addEventListener('click', () => termsModal.classList.add('open'));
+  document.getElementById('closeTermsBtn').addEventListener('click', () => termsModal.classList.remove('open'));
+
+  loadDraft();
+  updateLanguage(initLang, !!paramLang);
+});
+</script>
+</body>
+</html>

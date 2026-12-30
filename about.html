@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f172a">
+<title>運営者情報・このサイトについて | About - CNC Machining, Tooling &amp; Batch Margin Calc v2</title>
+<meta name="description" content="製造・精密加工「単価見積・段取り＆金型償却ROI」即断シミュレータ v2の運営者情報、開発背景、ツールの特徴およびお問い合わせ窓口のご案内です。">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px;
+  }
+  .header-inner {
+    max-width: 840px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 { font-size: 1.15rem; font-weight: 700; }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nav-links a {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border: 1px solid #475569;
+    border-radius: 6px;
+  }
+  .nav-links a:hover { background: #1e293b; }
+  main {
+    max-width: 840px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    color: var(--primary);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin: 18px 0 10px;
+  }
+  h2:first-child { margin-top: 0; }
+  p, li { font-size: 0.92rem; margin-bottom: 8px; }
+  ul { padding-left: 20px; margin-bottom: 12px; }
+  .en-block {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    font-size: 0.86rem;
+    color: #334155;
+  }
+  .contact-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    word-break: break-all;
+  }
+  footer {
+    max-width: 840px;
+    margin: 20px auto 32px;
+    padding: 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .footer-links a { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>運営者情報・このサイトについて / About Us</h1>
+    <nav class="nav-links" aria-label="Navigation">
+      <a href="./index.html">トップへ戻る</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>1. このサイトの目的・開発背景 / Purpose &amp; Background</h2>
+    <p>
+      本サイトは、製造業・精密部品加工・試作加工の現場および購買担当者様向けに、単価見積・段取り替えコスト・金型償却ROI・材料費高騰時の価格改定影響をその場で即座に試算できるWebシミュレータを提供しています。小ロット試作から量産移管までの価格根拠を透明化し、現場の見積作業と価格交渉の負担を軽減することを目的として開発されました。
+    </p>
+    <div class="en-block">
+      This site provides an instant web-based simulator for precision machining shops, manufacturers, and procurement teams to calculate unit quotes, setup costs, tooling amortization ROI, and price revision impacts. It was developed to bring transparency and speed to quoting workflows from small prototype runs to mass production.
+    </div>
+
+    <h2>2. ツールの特徴 / Key Features</h2>
+    <ul>
+      <li><strong>登録不要・完全無料：</strong>アカウント作成や課金は一切不要で、アクセス後すぐにすべての計算・比較・CSV出力機能をご利用いただけます。</li>
+      <li><strong>ブラウザ完結（プライバシー保護）：</strong>入力された単価・チャージ・設備プリセット・見積履歴はすべてお使いの端末のブラウザ内（LocalStorage）にのみ保存され、外部サーバーへ送信されません。</li>
+      <li><strong>主要8言語対応（多言語・グローバル対応）：</strong>日本語・英語・中国語簡体字・韓国語・スペイン語・ポルトガル語・フランス語・ドイツ語と自動判定（AUTO）に対応し、通貨記号や参考為替レートによる換算メモも備えています。</li>
+    </ul>
+    <div class="en-block">
+      <ul>
+        <li><strong>Free &amp; No Registration:</strong> All calculation, comparison, and CSV export features are completely free with no account sign-up required.</li>
+        <li><strong>Browser-Based &amp; Private:</strong> All inputs, machine rate presets, and saved quote scenarios remain strictly inside your browser's LocalStorage and are never transmitted to external servers.</li>
+        <li><strong>Multilingual Support (8 Languages):</strong> Supports Japanese, English, Simplified Chinese, Korean, Spanish, Portuguese, French, and German with AUTO detection, custom currencies, and offline FX memos.</li>
+      </ul>
+    </div>
+
+    <h2>3. 運営者情報・お問い合わせ窓口 / Operator &amp; Contact</h2>
+    <p>
+      本ツールの不具合のご報告、改善のご要望、その他のお問い合わせは下記のメールアドレスまでご連絡ください。
+    </p>
+    <div class="en-block" style="margin-bottom:10px;">
+      For bug reports, feature requests, or other inquiries regarding this tool, please contact us at the email address below.
+    </div>
+    <div class="contact-box">
+      連絡先 / Email: <a href="mailto:kasimayu@orion.ocn.ne.jp" style="color:var(--accent);">kasimayu@orion.ocn.ne.jp</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-links">
+    <a href="./index.html">トップへ戻る</a>
+    <a href="./privacy.html">プライバシーポリシー</a>
+  </div>
+  <div>© 2026 CNC Machining, Tooling &amp; Batch Margin Calc v2. All rights reserved.</div>
+</footer>
+</body>
+</html>
